@@ -1,0 +1,23 @@
+file-protocol check —— 不启 http server，直接 file:// 绝对路径加载
+time=2026-12-11 05:33:23  protocol=file://
+browser=Chrome/156.0.8078.4
+viewport=420x900 dpr=1  pages=11  subject=console errors, uncaught exceptions, failed subresources, remote requests
+
+[PASS] file:// proto/publish/sheet.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: sheet=open:true,cancel_closed:true,reopen:true  checks=1/1
+[PASS] file:// proto/publish/publish.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: body=0/1000 -> 4/1000/disabled=true -> 5/1000/disabled=false  checks=1/1
+[PASS] file:// proto/publish/resource-supply.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/resource-demand.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/state-empty-body.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/state-upload-fail.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: drag=moved after=IMG_1002>IMG_1003>IMG_1001>IMG_1004>IMG_1005>IMG_1006>IMG_1007>IMG_1008>IMG_1009  checks=1/1
+[PASS] file:// proto/publish/state-submit-fail.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: drag=moved after=IMG_1002>IMG_1003>IMG_1001>IMG_1004>IMG_1005>IMG_1006>IMG_1007>IMG_1008>IMG_1009  checks=1/1
+[PASS] file:// proto/publish/state-draft-dialog.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/state-network.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: drag=moved after=IMG_1002>IMG_1003>IMG_1001  checks=1/1
+[PASS] file:// proto/publish/modal-sensitive.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/modal-draft.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+
+TOTAL 11 · PASS 11 · FAIL 0 · EXIT 0

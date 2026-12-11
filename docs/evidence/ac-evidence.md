@@ -100,3 +100,16 @@
 ```
 
 截图：`14-images-9.png⟫BT⟫、`15-reorder-after-drag.png⟫BT⟫（拖拽后顺序）、`05-state-empty-body.png⟫BT⟫、`16-submitted-review.png⟫BT⟫、`11-modal-draft.png⟫BT⟫。
+
+## file:// 直开自证（离线自包含）
+
+命令：`node tools/verify-file-protocol.mjs`（真实 Chromium 156.0.8078.4 + DevTools 协议，不启 http server），日志 `docs/checks/file-protocol.log`。
+
+```text
+[PASS] file:// proto/publish/sheet.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+[PASS] file:// proto/publish/state-upload-fail.html  console_errors=0 ... requests=4(document+css1+js2) remote_requests=0
+TOTAL 11 · PASS 11 · FAIL 0 · EXIT 0
+```
+
+每个页面的 4 个请求全部是本地文件（document + 1 个 stylesheet + 2 个 script），remote_requests=0，
+即无 CDN、第三方 SDK、统计、远程字体/图片；同时注入探针拦截 fetch/XHR/sendBeacon/WebSocket/EventSource，命中数为 0。

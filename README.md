@@ -30,22 +30,31 @@
 | `assets/mock-publish.json` | 唯一数据源（8 个话题、9 张图片样例、敏感词样例等） |
 | `tools/build-pages.mjs` | 从 mock 生成 11 个页面与 pages.json（--check 做漂移比对） |
 | `tools/check.mjs` | 断言脚本（零依赖，Node 内置 + publish-core） |
+| `tools/verify-file-protocol.mjs` | file:// 直开自验证：真实 Chromium + DevTools 协议逐页采集 console/pageerror/requestfailed/远程请求 |
 | `tools/capture.py` | Playwright(chromium) 真实浏览器复核与截图 |
 | `screenshots/` | 18 张真实渲染截图（名称见下） |
-| `docs/checks/` | 实跑日志：check-all.log / check-groups.log / browser-check.log |
+| `docs/checks/` | 实跑日志：check-all.log / check-groups.log / browser-check.log / file-protocol.log |
 | `docs/evidence/ac-evidence.md` | AC → 命令 → 日志行 → 截图 对照 |
 
 ## 二、打开与运行
 
-直接打开（推荐，不需要任何依赖）：双击 `proto/publish/sheet.html`。
+直接打开（推荐，不需要任何依赖）：双击 `proto/publish/sheet.html`，Chrome / Edge / Firefox 均可。
 
 页面是 390×844 的手机框画板；每个画板顶部有一行画板编号与文件名，便于对照截图。
 
-可选静态服务（仅影响 URL 形态，行为一致）：
+file:// 直开之所以成立：页面只用同目录相对路径的 <link rel="stylesheet"> 与 <script src>，没有 fetch/XHR、没有模块导入，
+也没有 CDN、第三方 SDK、统计脚本、远程字体或远程图片。实跑证据（docs/checks/file-protocol.log）：
+
+```text
+[PASS] file:// proto/publish/sheet.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+TOTAL 11 · PASS 11 · FAIL 0 · EXIT 0
+```
+
+可选静态服务（仅影响 URL 形态，行为一致，作为兜底）：
 
 ```bash
-npx serve proto/publish
-# 打开 http://<host>:3000/sheet.html
+python -m http.server 8000 --directory proto/publish
+# 打开 http://<host>:8000/sheet.html
 ```
 
 ## 三、测试
@@ -85,6 +94,15 @@ node tools/check.mjs --states
 node tools/check.mjs --wiring
 node tools/check.mjs --hygiene
 ```
+
+file:// 直开自验证（零 npm 依赖，用本机 Chromium / Chrome / Edge 的 DevTools 协议逐页加载 11 个 HTML）：
+
+```bash
+node tools/verify-file-protocol.mjs
+```
+
+实测输出（docs/checks/file-protocol.log）：11 页全部 console_errors=0 pageerrors=0 requestfailed=0 remote_requests=0，
+每页 requests=4(document+css1+js2) 全部来自同目录文件；sheet 页跑弹层开合、publish 页跑输入计数、三个图片页跑指针拖动。
 
 浏览器真实复核与截图（可选，需要 Python 3.11 + playwright + chromium；本仓库截图即由它产生）：
 
