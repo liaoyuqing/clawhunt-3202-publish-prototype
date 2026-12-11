@@ -1,0 +1,122 @@
+{
+  "schema": "pages/1",
+  "base": "proto/publish",
+  "counts": {
+    "total": 11,
+    "page": 4,
+    "state": 5,
+    "modal": 2
+  },
+  "pages": [
+    {
+      "id": "sheet",
+      "file": "sheet.html",
+      "title": "发布分流弹层",
+      "kind": "page",
+      "anchor": "#sheet-options",
+      "ac": [
+        "AC1"
+      ]
+    },
+    {
+      "id": "publish",
+      "file": "publish.html",
+      "title": "发布动态编辑页",
+      "kind": "page",
+      "anchor": "#editor",
+      "ac": [
+        "AC2"
+      ]
+    },
+    {
+      "id": "resource-supply",
+      "file": "resource-supply.html",
+      "title": "发布供给资源（占位页）",
+      "kind": "page",
+      "anchor": "#placeholder",
+      "ac": [
+        "AC1"
+      ]
+    },
+    {
+      "id": "resource-demand",
+      "file": "resource-demand.html",
+      "title": "发布需求资源（占位页）",
+      "kind": "page",
+      "anchor": "#placeholder",
+      "ac": [
+        "AC1"
+      ]
+    },
+    {
+      "id": "state-empty-body",
+      "file": "state-empty-body.html",
+      "title": "正文为空 · 发布置灰",
+      "kind": "state",
+      "anchor": "#editor",
+      "ac": [
+        "AC2"
+      ]
+    },
+    {
+      "id": "state-upload-fail",
+      "file": "state-upload-fail.html",
+      "title": "图片上传失败 · 可重试",
+      "kind": "state",
+      "anchor": "#images",
+      "ac": [
+        "AC4"
+      ]
+    },
+    {
+      "id": "state-submit-fail",
+      "file": "state-submit-fail.html",
+      "title": "提交失败 · 内容保留",
+      "kind": "state",
+      "anchor": "#submit-fail",
+      "ac": [
+        "AC4"
+      ]
+    },
+    {
+      "id": "state-draft-dialog",
+      "file": "state-draft-dialog.html",
+      "title": "退出编辑 · 草稿询问",
+      "kind": "state",
+      "anchor": "#draft-dialog",
+      "ac": [
+        "AC4"
+      ]
+    },
+    {
+      "id": "state-network",
+      "file": "state-network.html",
+      "title": "网络异常 · 重试",
+      "kind": "state",
+      "anchor": "#network-fail",
+      "ac": [
+        "AC4"
+      ]
+    },
+    {
+      "id": "modal-sensitive",
+      "file": "modal-sensitive.html",
+      "title": "敏感词提示 · 高亮位置",
+      "kind": "modal",
+      "anchor": "#sensitive-notice",
+      "ac": [
+        "AC3"
+      ]
+    },
+    {
+      "id": "modal-draft",
+      "file": "modal-draft.html",
+      "title": "草稿询问弹窗",
+      "kind": "modal",
+      "anchor": "#draft-dialog",
+      "ac": [
+        "AC4"
+      ]
+    }
+  ]
+}

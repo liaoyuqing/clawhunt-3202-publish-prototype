@@ -1,0 +1,59 @@
+publish prototype browser check
+time=2026-12-11 13:04:20
+chromium=156.0.8078.4
+viewport=420x900 dpr=2 base=proto/publish/ (file://)
+
+[PASS] 01 分流弹层默认打开  ->  sheet visible
+[PASS] 02 三个选项都渲染且有高度  ->  items=3
+[PASS] 03 取消后弹层关闭、遮罩隐藏  ->  closed
+[PASS] 04 再次点发布可唤回弹层  ->  reopened
+[PASS] 05 供给资源跳到 resource-supply.html  ->  resource-supply.html
+[PASS] 06 供给占位页有占位标识与字段骨架  ->  rows=6
+[PASS] 07 需求资源跳到 resource-demand.html  ->  resource-demand.html
+[PASS] 08 发布动态跳到 publish.html  ->  publish.html
+[PASS] 09 初始计数 0/1000  ->  0/1000
+[PASS] 10 初始发布按钮置灰  ->  disabled=true
+[PASS] 11 空正文画板同款锚点存在  ->  warn hidden
+[PASS] 12 输入 4 字计数 4/1000  ->  4/1000
+[PASS] 13 4 字时按钮仍置灰  ->  disabled=true
+[PASS] 14 4 字时提示「正文至少 5 个字，当前 4 字」  ->  正文至少 5 个字，当前 4 字
+[PASS] 15 第 5 个字后计数 5/1000  ->  5/1000
+[PASS] 16 第 5 个字后按钮可用  ->  enabled=true
+[PASS] 17 输入 1001 字被截断为 1000 字且计数 1000/1000  ->  len=1000 counter=1000/1000
+[PASS] 18 加满 9 张后图片数 == 9  ->  count=9
+[PASS] 19 加满 9 张后添加入口隐藏  ->  add hidden
+[PASS] 20 9 张全部上传完成（进度 100%）  ->  done=9
+[PASS] 21 已上传计数文案为 9  ->  9
+[PASS] 22 拖动第 1 张到第 3 位后顺序真实改变  ->  after=IMG_1002>IMG_1003>IMG_1001>IMG_1004 expected=IMG_1002>IMG_1003>IMG_1001>IMG_1004
+[PASS] 23 拖动后重新编号 1..9  ->  orders=1,2,3,4,5,6,7,8,9
+[PASS] 24 删除一张后剩 8 张且添加入口恢复  ->  count=8
+[PASS] 25 选满 3 个话题后已选 3/3  ->  已选 3/3
+[PASS] 26 其余 5 个话题被禁用  ->  disabled=5
+[PASS] 27 点第 4 个话题无效（仍为 3/3）  ->  已选 3/3
+[PASS] 28 可见范围 3 项且默认选中全部认证会员  ->  visibility=3
+[PASS] 29 企业身份置灰并显示授权说明  ->  disabled+note
+[PASS] 30 提交后出现「已提交，审核通过后可见」  ->  review notice visible
+[PASS] 31 有未提交内容时点返回弹出草稿询问  ->  dialog visible
+[PASS] 32 弹窗两个按钮为「放弃 / 保存草稿」  ->  labels ok
+[PASS] 33 选保存后弹窗关闭并提示草稿已保存  ->  草稿已保存
+[PASS] 34 状态帧 empty-body 带 data-state 且渲染  ->  state-empty-body.html
+[PASS] 34 状态帧 upload-fail 带 data-state 且渲染  ->  state-upload-fail.html
+[PASS] 34 状态帧 submit-fail 带 data-state 且渲染  ->  state-submit-fail.html
+[PASS] 34 状态帧 draft-dialog 带 data-state 且渲染  ->  state-draft-dialog.html
+[PASS] 34 状态帧 network 带 data-state 且渲染  ->  state-network.html
+[PASS] 35 空正文帧：计数 0/1000 且按钮置灰  ->  0/1000 disabled
+[PASS] 36 上传失败帧：8 成功 + 1 失败 + 1 个重试按钮  ->  done=8 failed=1
+[PASS] 37 点重试后该项转为完成（9/9）  ->  done=9
+[PASS] 38 提交失败帧：正文保留且长度 == 标记值  ->  len=34
+[PASS] 39 提交失败帧：错误条 + 重新提交按钮  ->  banner+retry
+[PASS] 40 重新提交后出现审核提示且正文未被清空  ->  len=34
+[PASS] 41 草稿询问帧：弹窗默认可见  ->  visible
+[PASS] 42 网络异常帧：提示 + 重试按钮  ->  network+retry
+[PASS] 43 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
+[PASS] 44 敏感词画板：提示语与位置说明可见  ->  hint+labels
+[PASS] 45 草稿弹层画板：两个按钮可见  ->  2 buttons
+[PASS] 46 草稿弹层画板：保存后提示草稿已保存  ->  toast ok
+[PASS] 47 全流程无未捕获 JS 异常  ->  pageerrors=0
+
+TOTAL 51 PASS 51 FAIL 0 EXIT 0
+screenshots=18

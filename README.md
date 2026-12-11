@@ -1,0 +1,139 @@
+# 会员空间平台 · 发布动态原型（S1-PROTO-030）
+
+会员小程序「发布分流弹层 + 发布动态页（pages/feed/publish）」的可点击静态原型。纯 HTML/CSS/原生 JS，**零 npm 运行时依赖**，双击即可在 Chrome / Edge 打开，file:// 下无需起服务。全部示例内容为虚构测试数据，不含真实企业、个人信息、密钥或任何网络地址。
+
+- 页面：11 个 HTML（9 个主画板 + 2 个独立弹层页），`proto/publish/pages.json` 与 `.html` 一一对应
+- 断言：`node tools/check.mjs --all` → **TOTAL 77 · PASS 77 · FAIL 0 · EXIT 0**
+- 浏览器复核：`python tools/capture.py` → **TOTAL 51 · PASS 51 · FAIL 0 · EXIT 0**，18 张真实截图
+- 数据：`assets/mock-publish.json`（话题、图片样例、敏感词样例、文案）
+- 规则：`assets/publish-core.js`（浏览器与 Node 共用的同一份规则实现）
+
+## 一、目录
+
+| 路径 | 说明 |
+| --- | --- |
+| `proto/publish/sheet.html` | 画板 01 发布分流弹层（3 个选项 + 取消） |
+| `proto/publish/publish.html` | 画板 02 发布动态编辑页（正文/图片/话题/可见范围/身份/提交/草稿） |
+| `proto/publish/resource-supply.html` | 画板 03 发布供给资源（占位页） |
+| `proto/publish/resource-demand.html` | 画板 04 发布需求资源（占位页） |
+| `proto/publish/state-empty-body.html` | 画板 05 正文为空 · 发布置灰 |
+| `proto/publish/state-upload-fail.html` | 画板 06 图片上传失败 · 单张重试 |
+| `proto/publish/state-submit-fail.html` | 画板 07 提交失败 · 内容保留 |
+| `proto/publish/state-draft-dialog.html` | 画板 08 退出编辑 · 草稿询问 |
+| `proto/publish/state-network.html` | 画板 09 网络异常 · 重试 |
+| `proto/publish/modal-sensitive.html` | 画板 10 敏感词提示 · 高亮位置（2 处 mark） |
+| `proto/publish/modal-draft.html` | 画板 11 草稿弹层（保存草稿 / 放弃） |
+| `proto/publish/pages.json` | 页面清单：id、文件、类型（page/state/modal）、锚点、对应 AC |
+| `assets/publish.css` | 共享样式（390×844 手机框，无外部字体/CDN） |
+| `assets/publish-core.js` | 规则层：计数、边界、图片上限/大小、排序、话题上限、敏感词区间 |
+| `assets/publish-app.js` | 交互层：输入、上传模拟、指针拖动排序、提交、草稿弹窗、分流弹层 |
+| `assets/mock-publish.json` | 唯一数据源（8 个话题、9 张图片样例、敏感词样例等） |
+| `tools/build-pages.mjs` | 从 mock 生成 11 个页面与 pages.json（--check 做漂移比对） |
+| `tools/check.mjs` | 断言脚本（零依赖，Node 内置 + publish-core） |
+| `tools/capture.py` | Playwright(chromium) 真实浏览器复核与截图 |
+| `screenshots/` | 18 张真实渲染截图（名称见下） |
+| `docs/checks/` | 实跑日志：check-all.log / check-groups.log / browser-check.log |
+| `docs/evidence/ac-evidence.md` | AC → 命令 → 日志行 → 截图 对照 |
+
+## 二、打开与运行
+
+直接打开（推荐，不需要任何依赖）：双击 `proto/publish/sheet.html`。
+
+页面是 390×844 的手机框画板；每个画板顶部有一行画板编号与文件名，便于对照截图。
+
+可选静态服务（仅影响 URL 形态，行为一致）：
+
+```bash
+npx serve proto/publish
+# 打开 http://<host>:3000/sheet.html
+```
+
+## 三、测试
+
+规则断言（零依赖，Node 18+）：
+
+```bash
+node tools/check.mjs --all
+```
+
+实测输出（`docs/checks/check-all.log`，77 条全部 PASS，节选）：
+
+```text
+[PASS] pages :: pages.json 与磁盘 HTML 一一对应（差集为 0）  ->  disk=11 listed=11
+[PASS] sheet :: 两类资源分别跳不同占位页（且首项去编辑页）  ->  hrefs=publish.html|resource-supply.html|resource-demand.html
+[PASS] body :: 4 个字符：canPublish=false（按钮置灰）  ->  len=4 canPublish=false
+[PASS] body :: 5 个字符：canPublish=true（按钮可用）  ->  len=5 canPublish=true
+[PASS] images :: 10.0MB 恰好通过（边界含等于）  ->  10.0MB -> ok=true
+[PASS] images :: 10.1MB 被拒且提示带文件名  ->  IMG_1010.jpg 超过 10MB，请压缩后重试
+[PASS] sensitive :: 区间与人工逐字计数一致 [[14,16],[32,34]]  ->  actual=[[14,16],[32,34]]
+[PASS] sensitive :: 高亮标注的字符起点与区间一致（15/33）  ->  starts=15,33
+[PASS] states :: 五帧 data-state 与期望集合对称差为 0  ->  states=draft-dialog,empty-body,network,submit-fail,upload-fail
+[PASS] states :: 提交失败：正文长度 == mock 原文长度（内容保留）  ->  mock=34
+TOTAL 77 · PASS 77 · FAIL 0 · EXIT 0
+```
+
+按分组单跑（对应提案里的判据命令）：
+
+```bash
+node tools/check.mjs --pages   # 页面清单与一一对应
+node tools/check.mjs --sheet   # 分流 3 项与 2 个跳转
+node tools/check.mjs --body    # 4/5/1000/1001 边界
+node tools/check.mjs --images  # 9 张、10MB、进度、排序、删除
+node tools/check.mjs --topics  # 话题 8 选 3、可见范围 3、身份 2
+node tools/check.mjs --sensitive
+node tools/check.mjs --states
+node tools/check.mjs --wiring
+node tools/check.mjs --hygiene
+```
+
+浏览器真实复核与截图（可选，需要 Python 3.11 + playwright + chromium；本仓库截图即由它产生）：
+
+```bash
+python tools/capture.py
+```
+
+实测输出（`docs/checks/browser-check.log`，节选）：
+
+```text
+[PASS] 01 分流弹层默认打开  ->  sheet visible
+[PASS] 12 输入 4 字计数 4/1000  ->  4/1000
+[PASS] 13 4 字时按钮仍置灰  ->  disabled=true
+[PASS] 16 第 5 个字后按钮可用  ->  enabled=true
+[PASS] 22 拖动第 1 张到第 3 位后顺序真实改变  ->  after=IMG_1002>IMG_1003>IMG_1001>IMG_1004
+[PASS] 37 点重试后该项转为完成（9/9）  ->  done=9
+[PASS] 40 重新提交后出现审核提示且正文未被清空  ->  len=34
+[PASS] 43 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
+[PASS] 47 全流程无未捕获 JS 异常  ->  pageerrors=0
+TOTAL 51 · PASS 51 · FAIL 0 · EXIT 0
+```
+
+截图（`screenshots/`）：01-sheet、02-publish、03-resource-supply、04-resource-demand、05-state-empty-body、06-state-upload-fail、07-state-submit-fail、08-state-draft-dialog、09-state-network、10-modal-sensitive、11-modal-draft、12-body-4-disabled、13-body-5-enabled、14-images-9、15-reorder-after-drag、16-submitted-review、17-draft-dialog-live、18-upload-retry-ok。
+
+## 四、规则口径
+
+| 规则 | 口径 | 实现位置 |
+| --- | --- | --- |
+| 正文 | 5–1000 字，按 Unicode 码点计（中文 1 字、单个 emoji 1 字）；<5 发布置灰；>1000 截断并提示 | `publish-core.js` 的 charCount/validateBody/clampBody，`publish-app.js` 的 syncBody |
+| 图片 | 最多 9 张；单张 ≤ 10MB（10.0MB 通过、10.1MB 拒绝并回显文件名）；显示 0/45/100 进度；可拖动排序、可删除、失败单张重试 | checkImageSize/canAddImage/moveItem + pointerdown/move/up |
+| 话题 | 运营配置 8 个，最多选 3 个，满 3 后其余 5 个置灰，选第 4 个无效 | toggleTopic |
+| 可见范围 | 全部认证会员 / 仅本楼层 / 仅关注我的企业，默认第一项 | `mock-publish.json` + 单选 |
+| 身份 | 个人 / 企业；无企业管理员授权时企业项置灰并写明「需企业管理员授权后可用」 | identities + 禁用态 |
+| 敏感词 | 提示「内容包含不适宜词语，请修改后提交」，并按字符位置 mark 高亮（示例第 15-16、33-34 字） | findSensitive/markSegments |
+| 提交 | 成功后显示「已提交，审核通过后可见」 | data-submit-success |
+| 退出 | 正文非空时先询问「保存草稿 / 放弃」，保存后 toast「草稿已保存」 | data-draft-dialog |
+
+## 五、接真实接口的替换点
+
+原型不发任何请求，数据与规则集中在两处：
+
+1. `assets/mock-publish.json` → 换成 GET /topics、GET /publish/config（话题、可见范围、上限、文案）。
+2. `assets/publish-core.js` 的 findSensitive → 换成服务端 POST /publish/check-text 返回区间；`publish-app.js` 里上传/提交/草稿三处 setTimeout 模拟 → 换成真实上传（分片进度回调）、POST /feed/posts、PUT /drafts。
+3. 资源占位页只固定入口与字段骨架，表单提交与类目字典由资源对接模块工单提供。
+
+## 六、边界
+
+- 无后端：图片上传、提交、草稿、网络异常均为前端状态演示（进度条与重试是真实 DOM 状态变化）。
+- 敏感词只按 `mock-publish.json` 的样例词表定位，不含词库与匹配策略（运营后台职责）。
+- 资源发布只做占位页，不含表单校验与提交。
+- 不含审核后台与审核流。
+- 截图由 Playwright 真实渲染产生，未使用手绘或合成图。
