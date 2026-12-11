@@ -255,26 +255,52 @@ with sync_playwright() as pw:
     page.wait_for_timeout(200)
     check("42 网络异常帧：提示 + 重试按钮", page.locator("[data-submit-error]").is_visible() and page.locator("[data-retry-submit]").count() == 1, "network+retry")
 
+    # ---------- 新增画板：提交成功 / 企业身份置灰 ----------
+    page.goto(url("state-submitted.html"))
+    page.wait_for_timeout(220)
+    check("43 提交成功画板：data-state=submitted 且文案可见",
+          page.locator('[data-state="submitted"]').count() == 1
+          and "已提交，审核通过后可见" in page.locator("[data-submitted-board]").inner_text(),
+          "notice visible")
+    check("44 提交成功画板：两个入口可见",
+          page.locator("[data-view-posts]").is_visible() and page.locator("[data-publish-again]").is_visible(), "2 actions")
+    shot("19-state-submitted.png")
+
+    page.goto(url("state-identity-disabled.html"))
+    page.wait_for_timeout(220)
+    check("45 身份置灰画板：data-state 与置灰项",
+          page.locator('[data-state="identity-disabled"]').count() == 1
+          and page.locator('[data-identity="enterprise"]').is_disabled(), "enterprise disabled")
+    check("46 身份置灰画板：原因文案与去认证链接可见",
+          "企业认证未通过，暂不可用企业身份发布" in page.locator("[data-enterprise-hint]").inner_text()
+          and page.locator("[data-enterprise-action]").is_visible(), "reason+action")
+    shot("20-state-identity-disabled.png")
+    page.locator('[data-identity="enterprise"]').dispatch_event("click")
+    page.wait_for_timeout(150)
+    check("47 点击置灰企业身份无效，仍为个人身份",
+          page.locator('[data-identity="enterprise"]').get_attribute("aria-pressed") is None
+          and page.locator('[data-identity="personal"]').get_attribute("aria-pressed") == "true", "unchanged")
+
     # ---------- 弹层画板 ----------
     page.goto(url("modal-sensitive.html"))
     page.wait_for_timeout(220)
     marks = page.eval_on_selector_all("mark.mark", "els => els.map(e => e.textContent + '@' + e.dataset.start)")
-    check("43 敏感词画板：两处高亮且位置为 15/33", marks == ["第一@15", "顶级@33"], "marks=" + "|".join(marks))
-    check("44 敏感词画板：提示语与位置说明可见",
+    check("48 敏感词画板：两处高亮且位置为 15/33", marks == ["第一@15", "顶级@33"], "marks=" + "|".join(marks))
+    check("49 敏感词画板：提示语与位置说明可见",
           "内容包含不适宜词语，请修改后提交" in page.locator("[data-submit-error]").inner_text()
           and "第 15-16 字" in page.locator("[data-error-labels]").inner_text(), "hint+labels")
     shot("10-modal-sensitive.png")
 
     page.goto(url("modal-draft.html"))
     page.wait_for_timeout(220)
-    check("45 草稿弹层画板：两个按钮可见", page.locator("[data-draft-save]").is_visible() and page.locator("[data-draft-discard]").is_visible(), "2 buttons")
+    check("50 草稿弹层画板：两个按钮可见", page.locator("[data-draft-save]").is_visible() and page.locator("[data-draft-discard]").is_visible(), "2 buttons")
     shot("11-modal-draft.png")
     page.click("[data-draft-save]")
     page.wait_for_timeout(250)
-    check("46 草稿弹层画板：保存后提示草稿已保存",
+    check("51 草稿弹层画板：保存后提示草稿已保存",
           page.evaluate("() => document.querySelector('[data-toast]') ? document.querySelector('[data-toast]').textContent : ''") == "草稿已保存", "toast ok")
 
-    check("47 全流程无未捕获 JS 异常", len(page_errors) == 0, "pageerrors=" + str(len(page_errors)) + (" " + "|".join(page_errors[:3]) if page_errors else ""))
+    check("52 全流程无未捕获 JS 异常", len(page_errors) == 0, "pageerrors=" + str(len(page_errors)) + (" " + "|".join(page_errors[:3]) if page_errors else ""))
 
     browser.close()
 

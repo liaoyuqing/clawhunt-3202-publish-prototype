@@ -203,6 +203,23 @@
     "upload-fail",
     "submit-fail",
     "draft-dialog",
-    "network"
-  ]
+    "network",
+    "submitted",
+    "identity-disabled"
+  ],
+  "identityDisabled": {
+    "reason": "企业认证未通过，暂不可用企业身份发布",
+    "action": "去认证",
+    "href": "#enterprise-auth",
+    "note": "企业身份需要企业管理员在「成员管理」完成认证与授权；未通过时只能以个人身份发布，动态不会带企业标识。"
+  },
+  "submittedView": {
+    "status": "审核中",
+    "note": "审核通常在 2 小时内完成，通过后会出现在会员空间动态里",
+    "primary": "查看我的动态（审核中）",
+    "secondary": "继续发布",
+    "summary": "周末想约几位做供应链的会员聊聊年底的对接计划，地点在三楼共享会议室。",
+    "images": 3,
+    "visibility": "全部认证会员"
+  }
 }

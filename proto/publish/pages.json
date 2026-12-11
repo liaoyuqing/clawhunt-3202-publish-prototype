@@ -2,9 +2,9 @@
   "schema": "pages/1",
   "base": "proto/publish",
   "counts": {
-    "total": 11,
+    "total": 13,
     "page": 4,
-    "state": 5,
+    "state": 7,
     "modal": 2
   },
   "pages": [
@@ -116,6 +116,26 @@
       "anchor": "#draft-dialog",
       "ac": [
         "AC4"
+      ]
+    },
+    {
+      "id": "state-submitted",
+      "file": "state-submitted.html",
+      "title": "提交成功 · 等待审核",
+      "kind": "state",
+      "anchor": "#submitted",
+      "ac": [
+        "AC2"
+      ]
+    },
+    {
+      "id": "state-identity-disabled",
+      "file": "state-identity-disabled.html",
+      "title": "企业身份未授权 · 置灰不可选",
+      "kind": "state",
+      "anchor": "#identity",
+      "ac": [
+        "AC2"
       ]
     }
   ]

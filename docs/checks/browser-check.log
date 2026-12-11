@@ -1,5 +1,5 @@
 publish prototype browser check
-time=2026-12-11 13:04:20
+time=2026-12-11 13:50:33
 chromium=156.0.8078.4
 viewport=420x900 dpr=2 base=proto/publish/ (file://)
 
@@ -49,11 +49,16 @@ viewport=420x900 dpr=2 base=proto/publish/ (file://)
 [PASS] 40 重新提交后出现审核提示且正文未被清空  ->  len=34
 [PASS] 41 草稿询问帧：弹窗默认可见  ->  visible
 [PASS] 42 网络异常帧：提示 + 重试按钮  ->  network+retry
-[PASS] 43 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
-[PASS] 44 敏感词画板：提示语与位置说明可见  ->  hint+labels
-[PASS] 45 草稿弹层画板：两个按钮可见  ->  2 buttons
-[PASS] 46 草稿弹层画板：保存后提示草稿已保存  ->  toast ok
-[PASS] 47 全流程无未捕获 JS 异常  ->  pageerrors=0
+[PASS] 43 提交成功画板：data-state=submitted 且文案可见  ->  notice visible
+[PASS] 44 提交成功画板：两个入口可见  ->  2 actions
+[PASS] 45 身份置灰画板：data-state 与置灰项  ->  enterprise disabled
+[PASS] 46 身份置灰画板：原因文案与去认证链接可见  ->  reason+action
+[PASS] 47 点击置灰企业身份无效，仍为个人身份  ->  unchanged
+[PASS] 48 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
+[PASS] 49 敏感词画板：提示语与位置说明可见  ->  hint+labels
+[PASS] 50 草稿弹层画板：两个按钮可见  ->  2 buttons
+[PASS] 51 草稿弹层画板：保存后提示草稿已保存  ->  toast ok
+[PASS] 52 全流程无未捕获 JS 异常  ->  pageerrors=0
 
-TOTAL 51 PASS 51 FAIL 0 EXIT 0
-screenshots=18
+TOTAL 56 PASS 56 FAIL 0 EXIT 0
+screenshots=20

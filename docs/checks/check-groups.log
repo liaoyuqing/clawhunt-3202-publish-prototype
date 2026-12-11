@@ -1,17 +1,17 @@
 ﻿publish prototype per-group checks
 === --pages ===
 publish prototype check · repo= · groups=pages
-[PASS] pages :: pages.json 可解析且有 pages 数组  ->  entries=11
-[PASS] pages :: counts.total 与条目数一致  ->  total=11
-[PASS] pages :: 磁盘 HTML 数 == 11  ->  files=11
-[PASS] pages :: pages.json 与磁盘 HTML 一一对应（差集为 0）  ->  disk=11 listed=11
-[PASS] pages :: 主画板（page+state）== 9  ->  primary=9
+[PASS] pages :: pages.json 可解析且有 pages 数组  ->  entries=13
+[PASS] pages :: counts.total 与条目数一致  ->  total=13
+[PASS] pages :: 磁盘 HTML 数 == 13  ->  files=13
+[PASS] pages :: pages.json 与磁盘 HTML 一一对应（差集为 0）  ->  disk=13 listed=13
+[PASS] pages :: 主画板（page+state）== 11  ->  primary=11
 [PASS] pages :: 弹层独立页 == 2  ->  modal=2
-[PASS] pages :: 每个画板都有非空 <title>  ->  11/11
-[PASS] pages :: 每个画板都引用共享样式  ->  11/11
-[PASS] pages :: 每个画板都加载交互脚本  ->  11/11
-[PASS] pages :: 每个画板都有 data-page  ->  11/11
-[PASS] pages :: pages.json 里每个 anchor 都能在页面中找到  ->  11/11
+[PASS] pages :: 每个画板都有非空 <title>  ->  13/13
+[PASS] pages :: 每个画板都引用共享样式  ->  13/13
+[PASS] pages :: 每个画板都加载交互脚本  ->  13/13
+[PASS] pages :: 每个画板都有 data-page  ->  13/13
+[PASS] pages :: pages.json 里每个 anchor 都能在页面中找到  ->  13/13
 
   pages: pass=11 fail=0
 
@@ -101,8 +101,8 @@ TOTAL 10 · PASS 10 · FAIL 0 · EXIT 0
 exit=0
 === --states ===
 publish prototype check · repo= · groups=states
-[PASS] states :: 五帧 data-state 与期望集合对称差为 0  ->  states=draft-dialog,empty-body,network,submit-fail,upload-fail
-[PASS] states :: 状态页数量 == 5  ->  files=5
+[PASS] states :: 七帧 data-state 与期望集合对称差为 0  ->  states=draft-dialog,empty-body,identity-disabled,network,submit-fail,submitted,upload-fail
+[PASS] states :: 状态页数量 == 7  ->  files=7
 [PASS] states :: 提交失败：正文长度标记 == 实际正文长度  ->  attr=34 actual=34
 [PASS] states :: 提交失败：正文长度 == mock 原文长度（内容保留）  ->  mock=34
 [PASS] states :: 提交失败：错误条 + 重新提交按钮  ->  banner+retry
@@ -111,10 +111,18 @@ publish prototype check · repo= · groups=states
 [PASS] states :: 草稿询问帧：弹窗默认可见  ->  visible=true
 [PASS] states :: 草稿弹层独立页：两个按钮文案为「保存草稿 / 放弃」  ->  labels=ok
 [PASS] states :: 提交成功提示文案存在（审核提示画板锚点）  ->  anchor=#review-notice
+[PASS] states :: 提交成功画板：独立页 state-submitted.html 且 data-state=submitted  ->  file=state-submitted.html listed=true
+[PASS] states :: 提交成功画板：可见文案「已提交，审核通过后可见」  ->  text=ok
+[PASS] states :: 提交成功画板：「查看我的动态（审核中）」入口  ->  primary=ok
+[PASS] states :: 提交成功画板：「继续发布」次按钮  ->  secondary=ok
+[PASS] states :: 身份置灰画板：独立页 state-identity-disabled.html 且 data-state=identity-disabled  ->  file=state-identity-disabled.html
+[PASS] states :: 身份置灰画板：企业项 disabled + aria-disabled（不可点击）  ->  attrs=disabled aria-disabled=true
+[PASS] states :: 身份置灰画板：未授权原因文案可见  ->  企业认证未通过，暂不可用企业身份发布
+[PASS] states :: 身份置灰画板：「去认证」链接指向 #enterprise-auth  ->  action=去认证
 
-  states: pass=10 fail=0
+  states: pass=18 fail=0
 
-TOTAL 10 · PASS 10 · FAIL 0 · EXIT 0
+TOTAL 18 · PASS 18 · FAIL 0 · EXIT 0
 exit=0
 === --wiring ===
 publish prototype check · repo= · groups=wiring

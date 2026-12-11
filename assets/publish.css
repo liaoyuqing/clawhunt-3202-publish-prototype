@@ -131,3 +131,10 @@ textarea[data-body]{width:100%;min-height:104px;border:0;resize:none;padding:0;f
 .metric .k{font-size:11px;color:var(--sub)}
 .metric .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.app{width:100%}}
+/* 提交成功 / 身份置灰画板 */
+.result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 12px 16px}
+.result .tick{width:54px;height:54px;border-radius:50%;background:#e9f7ef;color:var(--ok);font-size:28px;line-height:54px;font-weight:700}
+.result h2{margin:8px 0 0;font-size:18px;color:var(--ink)}
+.result p{margin:0;font-size:12px;color:var(--sub);max-width:290px}
+.chip-status{display:inline-block;margin-top:6px;font-size:11px;padding:2px 10px;border-radius:10px;background:#fff8e8;color:#8a5a00}
+.actions-stack{display:flex;flex-direction:column;gap:8px;margin-top:10px}

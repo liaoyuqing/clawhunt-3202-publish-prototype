@@ -17,6 +17,8 @@
 | 09 网络异常 | `state-network.html` | `#network-fail` | 状态画板 |
 | 10 敏感词提示 | `modal-sensitive.html` | `#sensitive-notice` | 弹层画板 |
 | 11 草稿弹窗 | `modal-draft.html` | `#draft-dialog` | 弹层画板 |
+| 12 提交成功 · 等待审核 | `state-submitted.html` | `#submitted` | 状态画板（提交后固定帧） |
+| 13 企业身份未授权 · 置灰 | `state-identity-disabled.html` | `#identity` | 状态画板（身份规则固定帧） |
 
 ## 二、分流弹层
 
@@ -53,11 +55,11 @@
 ### 3.4 可见范围与身份
 
 - 三选一：全部认证会员（默认）/ 仅本楼层 / 仅关注我的企业。
-- 身份：个人（默认）/ 企业；无企业管理员授权时企业项 `disabled`，并显示「需企业管理员授权后可用 · 去「成员管理」申请」，点击只 toast 原因，不静默降级为个人身份。
+- 身份：个人（默认）/ 企业；无企业管理员授权时企业项 `disabled` + `aria-disabled="true"` + `data-reason`，按钮下方常驻原因「企业认证未通过，暂不可用企业身份发布」和「去认证」链接（`href="#enterprise-auth"`），点击置灰项只 toast 原因、仍保持个人身份（画板 13 固定呈现该帧，并附「为什么不可用」说明卡）。
 
 ### 3.5 提交与退出
 
-- 提交：正文 <5 字不发；命中样例敏感词时展示错误条并用 `<mark>` 高亮命中位置（位置文案「第 15-16 字」等），不提交；否则 260ms 后显示「已提交，审核通过后可见」（`#review-notice`）。
+- 提交：正文 <5 字不发；命中样例敏感词时展示错误条并用 `<mark>` 高亮命中位置（位置文案「第 15-16 字」等），不提交；否则 260ms 后显示「已提交，审核通过后可见」（`#review-notice`）。画板 12 是该终点态的独立固定帧：绿色对勾 + 「已提交，审核通过后可见」+ 审核中 chip + 刚提交内容摘要 + 主按钮「查看我的动态（审核中）」+ 次按钮「继续发布」。
 - 返回：正文非空 → 弹 `#draft-dialog`「有未提交的内容，要保存草稿吗？」；「保存草稿」→ 关闭并 toast「草稿已保存」；「放弃」→ 关闭并清空正文；正文为空 → 直接 history.back()。
 
 ## 四、状态帧与失败恢复
@@ -69,6 +71,8 @@
 | 07 提交失败 | 错误条 + 正文 34 字保留 | 重新提交 | 420ms 后出现审核提示，正文长度仍 34 |
 | 08 退出草稿询问 | 弹窗已开 | 保存 / 放弃 | toast / 清空 |
 | 09 网络异常 | 提示 + 重试 | 重试 | 出现审核提示 |
+| 12 提交成功 | 审核通过前不可见提示 + 两个入口 | 查看我的动态 / 继续发布 | 前者到 `sheet.html`（原型无「我的动态」列表页，回发布入口占位），后者回 `publish.html` |
+| 13 企业身份置灰 | 个人身份选中、企业项 disabled + 原因 | 点企业身份 / 去认证 | toast 原因、身份不变；去认证跳 `#enterprise-auth` |
 
 ## 五、选择器约定
 
@@ -82,12 +86,14 @@
 | `[data-visibility]` / `[data-identity]` | 可见范围、发布身份 |
 | `[data-submit-error]` / `[data-error-body]` / `[data-error-labels]` | 敏感词或失败提示、高亮正文、位置说明 |
 | `[data-submit-success]` | 审核提示（锚点 #review-notice） |
+| `[data-submitted-board]` / `[data-view-posts]` / `[data-publish-again]` | 画板 12 成功态容器与两个入口 |
+| `[data-enterprise-hint]` / `[data-enterprise-action]` / `[data-identity][disabled]` | 画板 13 置灰原因、去认证、置灰项 |
 | `[data-draft-dialog]` / `[data-draft-save]` / `[data-draft-discard]` | 草稿询问 |
 | `[data-sheet]` / `[data-sheet-item]` / `[data-sheet-cancel]` | 分流弹层 |
 
 ## 六、数据与替换点
 
-`assets/mock-publish.json` 字段：`body{min,max}`、`identities[]`、`visibility[]`、`topics[]`、`images{max,maxBytes,progressSamples,sizeCases,samples[]}`、`sensitive{text,words,message}`、`submitFail{text,error}`、`network{message}`、`draft{...}`、`submit{success,reviewNote}`、`states[]`。
+`assets/mock-publish.json` 字段：`body{min,max}`、`identities[]`、`visibility[]`、`topics[]`、`images{max,maxBytes,progressSamples,sizeCases,samples[]}`、`sensitive{text,words,message}`、`submitFail{text,error}`、`network{message}`、`draft{...}`、`submit{success,reviewNote}`、`identityDisabled{reason,action,href,note}`、`submittedView{status,note,primary,secondary,summary,images,visibility}`、`states[]`。
 
 - 页面由 `tools/build-pages.mjs` 从该 JSON + `publish-core.js` 生成；改数据后重跑生成即可，`--check` 可验证仓库内 HTML 未漂移。
 - 接真实接口时替换：话题/可见范围 → `GET /topics`、`GET /publish/config`；敏感词 → `POST /publish/check-text`（返回 [start,end) 区间即可直接喂给 `markSegments`）；上传 → 真实分片上传的 progress 回调调用 `setProgress`；提交 → `POST /feed/posts`；草稿 → `PUT /drafts`。
@@ -100,3 +106,5 @@
 3. 连点「+」9 次 → 9 张、入口消失；拖动第 1 张到第 3 格 → 编号与顺序真实改变；删除 1 张 → 8 张、入口恢复。
 4. 输入含「第一」「顶级」的正文并提交 → 提示语 + 两处 mark（第 15-16、33-34 字）。
 5. 输入任意内容点左上「‹」→ 草稿询问；保存 → toast「草稿已保存」。
+6. 打开 `state-submitted.html`：绿勾 + 「已提交，审核通过后可见」+ 审核中 chip + 内容摘要 + 两个入口。
+7. 打开 `state-identity-disabled.html`：企业身份项置灰（disabled），原因「企业认证未通过，暂不可用企业身份发布」+「去认证」；点置灰项只 toast，个人身份保持选中。

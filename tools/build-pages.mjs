@@ -307,6 +307,54 @@ const networkHtml = page({
   extra: successOverlay()
 });
 
+/* ---------------- 画板 12/13：提交成功 / 企业身份未授权 ---------------- */
+function identityDisabledSection() {
+  const personal = MOCK.identities.find((i) => i.id === 'personal');
+  const ent = MOCK.identities.find((i) => i.id === 'enterprise');
+  const info = MOCK.identityDisabled;
+  const rows = [
+    '<button class="identity" type="button" data-identity="personal" aria-pressed="true">' + esc(personal.label) + '</button>',
+    '<button class="identity" type="button" data-identity="enterprise" disabled aria-disabled="true" data-reason="' + esc(info.reason) + '">' + esc(ent.label) + '</button>'
+  ].join('');
+  return ['<section class="card" id="identity" data-identity-board>',
+    '<div class="sec-title"><span>发布身份</span><span class="meta">企业身份当前不可用</span></div>',
+    '<div class="identities">' + rows + '</div>',
+    '<div class="identity-note" data-enterprise-hint><span>' + esc(info.reason) + '</span>',
+    '<a href="' + esc(info.href) + '" data-enterprise-action>' + esc(info.action) + '</a></div>',
+    '</section>'].join('');
+}
+
+const submittedHtml = page({
+  no: '12', id: 'state-submitted', state: 'submitted', file: 'state-submitted.html', title: '提交成功 · 等待审核',
+  nav: navBack('发布动态', ''),
+  main: ['<section class="result" id="submitted" data-submitted-board>',
+    '<div class="tick" aria-hidden="true">&#10003;</div>',
+    '<h2>' + esc(MOCK.submit.success) + '</h2>',
+    '<p>' + esc(MOCK.submittedView.note) + '</p>',
+    '<span class="chip-status">' + esc(MOCK.submittedView.status) + '</span>',
+    '</section>',
+    '<section class="card"><div class="sec-title"><span>刚提交的内容</span><span class="meta">仅自己可见 · 审核中</span></div>',
+    '<div class="body-preview" data-submitted-body>' + esc(MOCK.submittedView.summary) + '</div>',
+    '<div class="img-hint"><span>图片 ' + MOCK.submittedView.images + ' 张</span><span>可见范围：' + esc(MOCK.submittedView.visibility) + '</span></div></section>',
+    '<div class="actions-stack">',
+    '<a class="btn wide" href="sheet.html" data-view-posts>' + esc(MOCK.submittedView.primary) + '</a>',
+    '<a class="btn ghost wide" href="publish.html" data-publish-again>' + esc(MOCK.submittedView.secondary) + '</a>',
+    '</div>',
+    '<p class="hint">审核通过前不会出现在会员空间动态列表；可在「我的 &gt; 我的动态」查看进度或撤回。</p>'].join('')
+});
+
+const identityDisabledHtml = page({
+  no: '13', id: 'state-identity-disabled', state: 'identity-disabled', file: 'state-identity-disabled.html', title: '企业身份未授权 · 置灰不可选',
+  nav: navBack('发布动态', 'draft'),
+  main: ['<div class="banner info"><span class="state-tag">状态帧</span><span class="grow">企业认证未通过：企业身份置灰不可选，切回个人身份仍可发布</span></div>',
+    identityDisabledSection(),
+    '<section class="card" id="identity-reason"><div class="sec-title"><span>为什么不可用</span></div>',
+    '<p class="hint">' + esc(MOCK.identityDisabled.note) + '</p></section>',
+    editorSection('先以个人身份发一条：本周三下午的对接会还可以加 3 位。'),
+    topicSection(), visibilitySection()].join(''),
+  footer: submitBar()
+});
+
 /* ---------------- 弹层 10/11 ---------------- */
 const sensitiveRanges = Core.findSensitive(MOCK.sensitive.text, MOCK.sensitive.words);
 const sensitiveHtml = page({
@@ -340,7 +388,9 @@ const PAGES = [
   { id: 'state-draft-dialog', file: 'state-draft-dialog.html', title: '退出编辑 · 草稿询问', kind: 'state', html: draftDialogHtml, anchor: '#draft-dialog', ac: ['AC4'] },
   { id: 'state-network', file: 'state-network.html', title: '网络异常 · 重试', kind: 'state', html: networkHtml, anchor: '#network-fail', ac: ['AC4'] },
   { id: 'modal-sensitive', file: 'modal-sensitive.html', title: '敏感词提示 · 高亮位置', kind: 'modal', html: sensitiveHtml, anchor: '#sensitive-notice', ac: ['AC3'] },
-  { id: 'modal-draft', file: 'modal-draft.html', title: '草稿询问弹窗', kind: 'modal', html: draftModalHtml, anchor: '#draft-dialog', ac: ['AC4'] }
+  { id: 'modal-draft', file: 'modal-draft.html', title: '草稿询问弹窗', kind: 'modal', html: draftModalHtml, anchor: '#draft-dialog', ac: ['AC4'] },
+  { id: 'state-submitted', file: 'state-submitted.html', title: '提交成功 · 等待审核', kind: 'state', html: submittedHtml, anchor: '#submitted', ac: ['AC2'] },
+  { id: 'state-identity-disabled', file: 'state-identity-disabled.html', title: '企业身份未授权 · 置灰不可选', kind: 'state', html: identityDisabledHtml, anchor: '#identity', ac: ['AC2'] }
 ];
 
 const pagesJson = {

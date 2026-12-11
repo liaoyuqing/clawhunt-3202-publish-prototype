@@ -17,7 +17,7 @@ const PROTO = path.join(REPO, 'proto', 'publish');
 const PAGES_JSON = JSON.parse(fs.readFileSync(path.join(PROTO, 'pages.json'), 'utf8'));
 
 const EXPECTED_RANGES = [[14, 16], [32, 34]];
-const KNOWN_STATES = ['empty-body', 'upload-fail', 'submit-fail', 'draft-dialog', 'network'];
+const KNOWN_STATES = ['empty-body', 'upload-fail', 'submit-fail', 'draft-dialog', 'network', 'submitted', 'identity-disabled'];
 
 let total = 0;
 let failed = 0;
@@ -55,12 +55,12 @@ function checkPages() {
   const listed = PAGES_JSON.pages.map((p) => p.file).sort();
   t('pages', 'pages.json 可解析且有 pages 数组', Array.isArray(PAGES_JSON.pages) && PAGES_JSON.pages.length > 0, 'entries=' + PAGES_JSON.pages.length);
   t('pages', 'counts.total 与条目数一致', PAGES_JSON.counts.total === PAGES_JSON.pages.length, 'total=' + PAGES_JSON.counts.total);
-  t('pages', '磁盘 HTML 数 == 11', disk.length === 11, 'files=' + disk.length);
+  t('pages', '磁盘 HTML 数 == 13', disk.length === 13, 'files=' + disk.length);
   t('pages', 'pages.json 与磁盘 HTML 一一对应（差集为 0）',
     disk.length === listed.length && disk.every((f, i) => f === listed[i]),
     'disk=' + disk.length + ' listed=' + listed.length);
   const primary = PAGES_JSON.pages.filter((p) => p.kind === 'page' || p.kind === 'state').length;
-  t('pages', '主画板（page+state）== 9', primary === 9, 'primary=' + primary);
+  t('pages', '主画板（page+state）== 11', primary === 11, 'primary=' + primary);
   t('pages', '弹层独立页 == 2', PAGES_JSON.counts.modal === 2, 'modal=' + PAGES_JSON.counts.modal);
 
   let withTitle = 0; let withCss = 0; let withApp = 0; let withDataPage = 0; let anchorOk = 0;
@@ -72,11 +72,11 @@ function checkPages() {
     if (/class="app" data-page="/.test(source)) { withDataPage += 1; }
     if (source.indexOf('id="' + p.anchor.replace('#', '') + '"') >= 0) { anchorOk += 1; }
   }
-  t('pages', '每个画板都有非空 <title>', withTitle === 11, withTitle + '/11');
-  t('pages', '每个画板都引用共享样式', withCss === 11, withCss + '/11');
-  t('pages', '每个画板都加载交互脚本', withApp === 11, withApp + '/11');
-  t('pages', '每个画板都有 data-page', withDataPage === 11, withDataPage + '/11');
-  t('pages', 'pages.json 里每个 anchor 都能在页面中找到', anchorOk === 11, anchorOk + '/11');
+  t('pages', '每个画板都有非空 <title>', withTitle === 13, withTitle + '/13');
+  t('pages', '每个画板都引用共享样式', withCss === 13, withCss + '/13');
+  t('pages', '每个画板都加载交互脚本', withApp === 13, withApp + '/13');
+  t('pages', '每个画板都有 data-page', withDataPage === 13, withDataPage + '/13');
+  t('pages', 'pages.json 里每个 anchor 都能在页面中找到', anchorOk === 13, anchorOk + '/13');
 }
 
 /* ---------------- sheet ---------------- */
@@ -192,8 +192,8 @@ function checkStates() {
   const found = fs.readdirSync(PROTO).filter((f) => /^state-.*\.html$/.test(f)).map((f) => firstAttr(html(f), 'data-state'));
   const setA = new Set(found.filter(Boolean));
   const diff = KNOWN_STATES.filter((s) => !setA.has(s)).concat(Array.from(setA).filter((s) => KNOWN_STATES.indexOf(s) < 0));
-  t('states', '五帧 data-state 与期望集合对称差为 0', diff.length === 0 && setA.size === 5, 'states=' + Array.from(setA).join(','));
-  t('states', '状态页数量 == 5', found.length === 5, 'files=' + found.length);
+  t('states', '七帧 data-state 与期望集合对称差为 0', diff.length === 0 && setA.size === 7, 'states=' + Array.from(setA).join(','));
+  t('states', '状态页数量 == 7', found.length === 7, 'files=' + found.length);
   const sf = html('state-submit-fail.html');
   const bodyLen = Number(firstAttr(sf, 'data-body-length'));
   const bodyText = stripTags((sf.match(/<div class="body-preview"[^>]*>([\s\S]*?)<\/div>/) || ['', ''])[1]);
@@ -208,6 +208,23 @@ function checkStates() {
   const md = html('modal-draft.html');
   t('states', '草稿弹层独立页：两个按钮文案为「保存草稿 / 放弃」', md.indexOf('>保存草稿<') >= 0 && md.indexOf('>放弃<') >= 0, 'labels=ok');
   t('states', '提交成功提示文案存在（审核提示画板锚点）', html('publish.html').indexOf('已提交，审核通过后可见') >= 0, 'anchor=#review-notice');
+  const sub = html('state-submitted.html');
+  const subListed = PAGES_JSON.pages.some((p) => p.file === 'state-submitted.html' && p.kind === 'state');
+  t('states', '提交成功画板：独立页 state-submitted.html 且 data-state=submitted',
+    subListed && /data-state="submitted"/.test(sub), 'file=state-submitted.html listed=' + subListed);
+  t('states', '提交成功画板：可见文案「已提交，审核通过后可见」', sub.indexOf('已提交，审核通过后可见') >= 0, 'text=ok');
+  t('states', '提交成功画板：「查看我的动态（审核中）」入口', /data-view-posts[^>]*>查看我的动态（审核中）</.test(sub), 'primary=ok');
+  t('states', '提交成功画板：「继续发布」次按钮', /data-publish-again[^>]*>继续发布</.test(sub), 'secondary=ok');
+  const idp = html('state-identity-disabled.html');
+  t('states', '身份置灰画板：独立页 state-identity-disabled.html 且 data-state=identity-disabled',
+    PAGES_JSON.pages.some((p) => p.file === 'state-identity-disabled.html') && /data-state="identity-disabled"/.test(idp), 'file=state-identity-disabled.html');
+  const entBtn = (idp.match(/<button[^>]*data-identity="enterprise"[^>]*>/) || [''])[0];
+  t('states', '身份置灰画板：企业项 disabled + aria-disabled（不可点击）',
+    /\sdisabled(\s|>)/.test(entBtn) && entBtn.indexOf('aria-disabled="true"') >= 0 && entBtn.indexOf('data-reason="' + MOCK.identityDisabled.reason + '"') >= 0,
+    'attrs=disabled aria-disabled=true');
+  t('states', '身份置灰画板：未授权原因文案可见', idp.indexOf(MOCK.identityDisabled.reason) >= 0, MOCK.identityDisabled.reason);
+  t('states', '身份置灰画板：「去认证」链接指向 #enterprise-auth',
+    /data-enterprise-action[^>]*>去认证</.test(idp) && idp.indexOf('href="#enterprise-auth"') >= 0, 'action=去认证');
 }
 
 /* ---------------- wiring ---------------- */

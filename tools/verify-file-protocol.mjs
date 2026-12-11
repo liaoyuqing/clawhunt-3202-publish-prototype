@@ -11,8 +11,13 @@
  *   - 新文档注入探针，拦截 fetch / XMLHttpRequest / sendBeacon / WebSocket / EventSource 调用
  * 每页再做一次真实交互（弹层开合、正文输入计数、指针拖动排序），打印逐页结论与总计。
  *
+ * 依赖（可选校验，不是验收主路径）：
+ *   - Node 22+（使用内置全局 WebSocket 直连 DevTools，不需要 npm install）
+ *   - 本机 Chromium / Chrome / Edge：默认找 Playwright 的 chromium-* 目录，其次系统 Chrome/Edge；
+ *     也可用环境变量 CHROME_PATH 指定可执行文件绝对路径（PowerShell: $env:CHROME_PATH="C:\...\chrome.exe"）。
  * 用法：node tools/verify-file-protocol.mjs
- * 退出码：全部页面 console_errors=0 pageerrors=0 requestfailed=0 remote_requests=0 时为 0。
+ * 退出码：0 = 全部页面 console_errors=0 pageerrors=0 requestfailed=0 remote_requests=0；
+ *         1 = 有页面未通过；3 = 本机没有可用浏览器（可跳过；以已入库的 docs/checks/file-protocol.log 为证据）。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -246,6 +251,24 @@ async function runPage(port, rel) {
   const requests = 1 + (dom ? dom.css + dom.js : 0);
   const remote = (dom ? dom.ext : 0) + (Array.isArray(probe) ? probe.length : 0) + (blocked.length ? blocked.length : 0);
   const subresources = dom ? "css" + dom.css + "+js" + dom.js : "none";
+  /* 交互 4：企业身份置灰项点击无效（state-identity-disabled） */
+  if (pageId === "state-identity-disabled" && (await has('[data-identity="enterprise"]'))) {
+    const before = await evalJs("(() => { const e = document.querySelector('[data-identity=enterprise]'); return { disabled: e.disabled, reason: !!document.querySelector('[data-enterprise-hint]') }; })()");
+    await clickSel('[data-identity="enterprise"]');
+    await sleep(120);
+    const after = await evalJs("(() => ({ ent: document.querySelector('[data-identity=enterprise]').getAttribute('aria-pressed') || 'false', personal: document.querySelector('[data-identity=personal]').getAttribute('aria-pressed') }))()");
+    notes.push("identity=disabled:" + before.disabled + ",enterprise_pressed:" + after.ent + ",personal:" + after.personal + ",reason:" + (before.reason ? "shown" : "missing"));
+    checks.push(before.disabled === true && after.ent === "false" && after.personal === "true" && before.reason === true);
+  }
+
+  /* 交互 5：提交成功画板文案可见（state-submitted） */
+  if (pageId === "state-submitted") {
+    const txt = await evalJs("(() => { const el = document.querySelector('[data-submitted-board]'); return el ? el.textContent.replace(/\\s+/g, ' ').trim() : ''; })()");
+    const okText = String(txt).indexOf("已提交，审核通过后可见") >= 0;
+    notes.push("submitted=" + (okText ? "notice_visible" : "missing"));
+    checks.push(okText);
+  }
+
   cdp.close();
   await fetch("http://" + LOOP + ":" + port + "/json/close/" + target.id).catch(() => {});
 
@@ -264,8 +287,11 @@ async function main() {
   const lines = [];
   const say = (s) => { lines.push(s); console.log(s); };
   if (!browser) {
-    say("FAIL 未找到 Chromium / Chrome / Edge 可执行文件");
-    process.exit(1);
+    say("SKIP 未找到 Chromium / Chrome / Edge 可执行文件（本项为可选校验，不影响核心断言）");
+    say("  - 核心验收请跑：node tools/check.mjs --all（只依赖 Node，不需要浏览器）");
+    say("  - 想跑本项：安装 Playwright Chromium，或设置 CHROME_PATH 指向本机 chrome.exe / msedge.exe");
+    say("  - 也可直接查看已入库日志：docs/checks/file-protocol.log");
+    process.exit(3);
   }
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "fileproto-"));
   const child = spawn(browser, [
