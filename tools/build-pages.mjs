@@ -133,9 +133,11 @@ function visibilitySection() {
     '</section>'].join('');
 }
 
-function submitBar() {
+function submitBar(opts) {
+  const o = opts || {};
+  const labelAttrs = o.enterpriseLabel ? ' data-label-personal="发布" data-label-enterprise="' + esc(o.enterpriseLabel) + '"' : '';
   return ['<footer class="submitbar">', '<span class="left">正文 5&ndash;1000 字 · 图片最多 9 张</span>',
-    '<button class="btn" type="button" data-submit disabled>发布</button>', '</footer>'].join('');
+    '<button class="btn" type="button" data-submit disabled' + labelAttrs + '>发布</button>', '</footer>'].join('');
 }
 
 function sensitiveBanner(text, ranges, opts) {
@@ -155,15 +157,18 @@ function sensitiveBanner(text, ranges, opts) {
     '</section>'].join('');
 }
 
-function successOverlay() {
-  return ['<div class="overlay" id="review-notice" data-submit-success hidden>',
+function successOverlay(opts) {
+  const o = opts || {};
+  const parts = ['<div class="overlay" id="review-notice" data-submit-success hidden>',
     '<div class="dialog" role="dialog" aria-label="提交成功">',
-    '<h2>已提交，审核通过后可见</h2>',
-    '<p>' + esc(MOCK.submit.reviewNote) + '</p>',
+    '<h2>已提交，审核通过后可见</h2>'];
+  if (o.withIdentity) { parts.push('<p class="result-identity" data-submit-identity hidden></p>'); }
+  parts.push('<p>' + esc(MOCK.submit.reviewNote) + '</p>',
     '<p class="hint">可在「我的 &gt; 我的动态」查看审核进度</p>',
     '<div class="actions"><a class="btn" href="sheet.html">返回首页</a>',
     '<a class="btn ghost" href="publish.html">继续编辑</a></div>',
-    '</div></div>'].join('');
+    '</div></div>');
+  return parts.join('');
 }
 
 function draftDialog(hidden) {
@@ -355,6 +360,33 @@ const identityDisabledHtml = page({
   footer: submitBar()
 });
 
+/* ---------------- 画板 14：企业身份已授权（可切换并发布） ---------------- */
+function identityAuthorizedSection() {
+  const info = MOCK.identityAuthorized;
+  const personal = MOCK.identities.find((i) => i.id === 'personal');
+  const ent = MOCK.identities.find((i) => i.id === 'enterprise');
+  return ['<section class="card" id="identity" data-identity-board="authorized" data-status-personal="' + esc(info.statusPersonal) + '" data-status-enterprise="' + esc(info.statusEnterprise) + '">',
+    '<div class="sec-title"><span>发布身份</span><span class="meta">' + esc(info.statusBadge) + '</span></div>',
+    '<div class="identities">',
+    '<button class="identity" type="button" data-identity="personal" aria-pressed="true">' + esc(personal.label) + '</button>',
+    '<button class="identity" type="button" data-identity="enterprise" aria-pressed="false" data-identity-published="' + esc(info.publishedAs) + '">' + esc(ent.label) + '</button>',
+    '</div>',
+    '<div class="identity-note ok" data-authorized-hint><span data-identity-status aria-live="polite">' + esc(info.statusPersonal) + '</span><span class="auth-chip" data-auth-chip>' + esc(info.status) + '</span></div>',
+    '<p class="hint" data-authorized-note>' + esc(info.note) + '</p>',
+    '</section>'].join('');
+}
+
+const identityAuthorizedHtml = page({
+  no: '14', id: 'state-identity-authorized', state: 'identity-authorized', file: 'state-identity-authorized.html', title: '企业身份已授权 · 可切换并发布',
+  nav: navBack('发布动态', 'draft'),
+  main: ['<div class="banner info"><span class="state-tag">状态帧</span><span class="grow">企业已获管理员授权：点「企业身份」切换，即可以企业身份发布</span></div>',
+    identityAuthorizedSection(),
+    editorSection(MOCK.identityAuthorized.sampleBody),
+    topicSection(), visibilitySection()].join(''),
+  footer: submitBar({ enterpriseLabel: MOCK.identityAuthorized.submitEnterprise }),
+  extra: successOverlay({ withIdentity: true })
+});
+
 /* ---------------- 弹层 10/11 ---------------- */
 const sensitiveRanges = Core.findSensitive(MOCK.sensitive.text, MOCK.sensitive.words);
 const sensitiveHtml = page({
@@ -390,7 +422,8 @@ const PAGES = [
   { id: 'modal-sensitive', file: 'modal-sensitive.html', title: '敏感词提示 · 高亮位置', kind: 'modal', html: sensitiveHtml, anchor: '#sensitive-notice', ac: ['AC3'] },
   { id: 'modal-draft', file: 'modal-draft.html', title: '草稿询问弹窗', kind: 'modal', html: draftModalHtml, anchor: '#draft-dialog', ac: ['AC4'] },
   { id: 'state-submitted', file: 'state-submitted.html', title: '提交成功 · 等待审核', kind: 'state', html: submittedHtml, anchor: '#submitted', ac: ['AC2'] },
-  { id: 'state-identity-disabled', file: 'state-identity-disabled.html', title: '企业身份未授权 · 置灰不可选', kind: 'state', html: identityDisabledHtml, anchor: '#identity', ac: ['AC2'] }
+  { id: 'state-identity-disabled', file: 'state-identity-disabled.html', title: '企业身份未授权 · 置灰不可选', kind: 'state', html: identityDisabledHtml, anchor: '#identity', ac: ['AC2'] },
+  { id: 'state-identity-authorized', file: 'state-identity-authorized.html', title: '企业身份已授权 · 可切换并发布', kind: 'state', html: identityAuthorizedHtml, anchor: '#identity', ac: ['AC2'] }
 ];
 
 const pagesJson = {

@@ -1,7 +1,7 @@
 file-protocol check —— 不启 http server，直接 file:// 绝对路径加载
-time=2026-12-11 05:48:21  protocol=file://
-browser=Chrome/156.0.8078.4
-viewport=420x900 dpr=1  pages=13  subject=console errors, uncaught exceptions, failed subresources, remote requests
+time=2026-12-17 03:44:52  protocol=file://
+browser=Chrome/141.0.7390.37
+viewport=420x900 dpr=1  pages=14  subject=console errors, uncaught exceptions, failed subresources, remote requests
 
 [PASS] file:// proto/publish/sheet.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
        interact: sheet=open:true,cancel_closed:true,reopen:true  checks=1/1
@@ -23,5 +23,8 @@ viewport=420x900 dpr=1  pages=13  subject=console errors, uncaught exceptions, f
        interact: submitted=notice_visible  checks=1/1
 [PASS] file:// proto/publish/state-identity-disabled.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
        interact: identity=disabled:true,enterprise_pressed:false,personal:true,reason:shown  checks=1/1
+[PASS] file:// proto/publish/state-identity-authorized.html  console_errors=0 console_warnings=0 pageerrors=0 requestfailed=0 requests=4(document+css1+js2) remote_requests=0
+       interact: identity=authorized:personal_default:true,ent_enabled:true,submit_disabled:false,after_switch:ent=true,personal=false,label=以企业身份发布,status=当前以企业身份发布：云栖智造,published=发布身份：企业身份 · 云栖智造（已授权）,heading=已提交，审核通过后可见  checks=1/1
 
-TOTAL 13 · PASS 13 · FAIL 0 · EXIT 0
+TOTAL 14 · PASS 14 · FAIL 0 · EXIT 0
+log=docs/checks/file-protocol.log

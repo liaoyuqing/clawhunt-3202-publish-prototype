@@ -1,0 +1,32 @@
+publish prototype AC1 screen recording (real Chromium via Playwright recordVideo)
+time=2026-12-17 11:37:08
+chromium=156.0.8078.4
+viewport=420x900 video=420x900 (Playwright recordVideo; mp4 upscaled 2x to 840x1800 for viewing)
+
+[PASS] 01 录屏开始：sheet.html 已加载，分流弹层默认展开  ->  sheet visible
+[PASS] 02 底部「发布」按钮可见可点  ->  publish button visible
+[PASS] 03 点「取消」收起弹层（为演示再次唤起）  ->  sheet closed
+  step: click bottom [data-open-sheet] -> sheet reopens
+[PASS] 04 点底部「发布」唤起弹层，三个选项可见  ->  items=发布动态|发布供给资源|发布需求资源
+[PASS] 05 三个选项文案与顺序正确  ->  labels=发布动态|发布供给资源|发布需求资源
+[PASS] 06 弹层锚点 #sheet-options 与取消按钮可见  ->  anchor=#sheet-options
+  step: click [data-sheet-item=supply] -> resource-supply.html
+[PASS] 07 点「发布供给资源」进入 resource-supply.html 占位页  ->  url=resource-supply.html placeholder=visible rows=6
+  step: browser Back -> sheet.html
+[PASS] 08 浏览器返回 sheet.html  ->  url=sheet.html
+[PASS] 09 返回后分流弹层可见（如未恢复则再次点「发布」唤起）  ->  sheet visible
+  step: click [data-sheet-item=demand] -> resource-demand.html
+[PASS] 10 点「发布需求资源」进入 resource-demand.html 占位页  ->  url=resource-demand.html placeholder=visible rows=6
+[PASS] 11 两个资源占位页不同且都有 6 行字段骨架  ->  rows=6
+  step: browser Back -> sheet.html final frame
+[PASS] 12 录屏收尾：返回分流弹层且三个选项仍可见  ->  items=3
+[PASS] 13 全程无未捕获 JS 异常  ->  pageerrors=0
+[PASS] 14 录屏文件已由 Playwright 保存为 WebM（EBML 头、非空）  ->  file=docs/evidence/publish-sheet-flow.webm bytes=708564 magic=1a45dfa3
+
+video=docs/evidence/publish-sheet-flow.webm bytes=708564 sha256=5412f0899cb4fafb3768a0df8c84a6182fac2715835f86d79cccbf031a4f78c6
+probe(webm): codec_name=vp9 width=420 height=900 duration=9.280000 size=708564
+mp4=docs/evidence/publish-sheet-flow.mp4 bytes=621021 sha256=b3fb0eab1fb8f6d7466a074c49f1bedd4276e7a48fdfe6b8d5ee4d8880df841a derived_from=webm upscale_2x_no_edit
+probe(mp4): codec_name=h264 width=840 height=1800 duration=9.280000 size=621021
+
+TOTAL 14 PASS 14 FAIL 0 EXIT 0
+log=docs/checks/record-flow.log

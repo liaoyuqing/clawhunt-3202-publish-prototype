@@ -1,5 +1,5 @@
 publish prototype browser check
-time=2026-12-11 13:50:33
+time=2026-12-17 11:44:21
 chromium=156.0.8078.4
 viewport=420x900 dpr=2 base=proto/publish/ (file://)
 
@@ -54,11 +54,15 @@ viewport=420x900 dpr=2 base=proto/publish/ (file://)
 [PASS] 45 身份置灰画板：data-state 与置灰项  ->  enterprise disabled
 [PASS] 46 身份置灰画板：原因文案与去认证链接可见  ->  reason+action
 [PASS] 47 点击置灰企业身份无效，仍为个人身份  ->  unchanged
-[PASS] 48 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
-[PASS] 49 敏感词画板：提示语与位置说明可见  ->  hint+labels
-[PASS] 50 草稿弹层画板：两个按钮可见  ->  2 buttons
-[PASS] 51 草稿弹层画板：保存后提示草稿已保存  ->  toast ok
-[PASS] 52 全流程无未捕获 JS 异常  ->  pageerrors=0
+[PASS] 48 已授权画板：data-state=identity-authorized，个人默认选中且企业身份可点  ->  personal selected, enterprise enabled
+[PASS] 49 已授权画板：展示授权账号「云栖智造」、已授权徽标与授权说明  ->  account=云栖智造 badge=已授权
+[PASS] 50 已授权画板：点企业身份后切换成功，状态文案与发布按钮同步  ->  status=当前以企业身份发布：云栖智造 label=以企业身份发布
+[PASS] 51 以企业身份发布：出现「已提交，审核通过后可见」并回显发布身份  ->  published=企业身份 · 云栖智造（已授权）
+[PASS] 52 敏感词画板：两处高亮且位置为 15/33  ->  marks=第一@15|顶级@33
+[PASS] 53 敏感词画板：提示语与位置说明可见  ->  hint+labels
+[PASS] 54 草稿弹层画板：两个按钮可见  ->  2 buttons
+[PASS] 55 草稿弹层画板：保存后提示草稿已保存  ->  toast ok
+[PASS] 56 全流程无未捕获 JS 异常  ->  pageerrors=0
 
-TOTAL 56 PASS 56 FAIL 0 EXIT 0
-screenshots=20
+TOTAL 60 PASS 60 FAIL 0 EXIT 0
+screenshots=22

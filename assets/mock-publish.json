@@ -20,6 +20,23 @@
       "action": "去「成员管理」申请"
     }
   ],
+  "identityAuthorized": {
+    "account": {
+      "name": "云栖智造",
+      "role": "企业管理员",
+      "memberNo": "ENT-0001",
+      "status": "已授权"
+    },
+    "status": "已授权",
+    "statusBadge": "企业管理员已授权",
+    "reason": "已获企业管理员授权，可以企业身份发布",
+    "note": "已授权账号：云栖智造（企业管理员，成员编号 ENT-0001）。企业管理员已在「成员管理」完成授权：点「企业身份」即可切换，以企业身份发布的动态会显示企业名称与「企业认证」标识。",
+    "statusPersonal": "当前以个人身份发布，动态不显示企业标识",
+    "statusEnterprise": "当前以企业身份发布：云栖智造",
+    "submitEnterprise": "以企业身份发布",
+    "publishedAs": "企业身份 · 云栖智造（已授权）",
+    "sampleBody": "周末想约几位做供应链的会员聊聊年底的对接计划，地点在三楼共享会议室。"
+  },
   "visibility": [
     {
       "id": "all",

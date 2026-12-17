@@ -1,21 +1,22 @@
-﻿publish prototype per-group checks
+publish prototype per-group checks
 === --pages ===
 publish prototype check · repo= · groups=pages
-[PASS] pages :: pages.json 可解析且有 pages 数组  ->  entries=13
-[PASS] pages :: counts.total 与条目数一致  ->  total=13
-[PASS] pages :: 磁盘 HTML 数 == 13  ->  files=13
-[PASS] pages :: pages.json 与磁盘 HTML 一一对应（差集为 0）  ->  disk=13 listed=13
-[PASS] pages :: 主画板（page+state）== 11  ->  primary=11
+[PASS] pages :: pages.json 可解析且有 pages 数组  ->  entries=14
+[PASS] pages :: counts.total 与条目数一致  ->  total=14
+[PASS] pages :: 磁盘 HTML 数 == 14  ->  files=14
+[PASS] pages :: pages.json 与磁盘 HTML 一一对应（差集为 0）  ->  disk=14 listed=14
+[PASS] pages :: 主画板（page+state）== 12  ->  primary=12
 [PASS] pages :: 弹层独立页 == 2  ->  modal=2
-[PASS] pages :: 每个画板都有非空 <title>  ->  13/13
-[PASS] pages :: 每个画板都引用共享样式  ->  13/13
-[PASS] pages :: 每个画板都加载交互脚本  ->  13/13
-[PASS] pages :: 每个画板都有 data-page  ->  13/13
-[PASS] pages :: pages.json 里每个 anchor 都能在页面中找到  ->  13/13
+[PASS] pages :: 页面分类计数 page=4 / state=8 / modal=2  ->  page=4 state=8 modal=2
+[PASS] pages :: 每个画板都有非空 <title>  ->  14/14
+[PASS] pages :: 每个画板都引用共享样式  ->  14/14
+[PASS] pages :: 每个画板都加载交互脚本  ->  14/14
+[PASS] pages :: 每个画板都有 data-page  ->  14/14
+[PASS] pages :: pages.json 里每个 anchor 都能在页面中找到  ->  14/14
 
-  pages: pass=11 fail=0
+  pages: pass=12 fail=0
 
-TOTAL 11 · PASS 11 · FAIL 0 · EXIT 0
+TOTAL 12 · PASS 12 · FAIL 0 · EXIT 0
 exit=0
 === --sheet ===
 publish prototype check · repo= · groups=sheet
@@ -101,8 +102,8 @@ TOTAL 10 · PASS 10 · FAIL 0 · EXIT 0
 exit=0
 === --states ===
 publish prototype check · repo= · groups=states
-[PASS] states :: 七帧 data-state 与期望集合对称差为 0  ->  states=draft-dialog,empty-body,identity-disabled,network,submit-fail,submitted,upload-fail
-[PASS] states :: 状态页数量 == 7  ->  files=7
+[PASS] states :: 八帧 data-state 与期望集合对称差为 0  ->  states=draft-dialog,empty-body,identity-authorized,identity-disabled,network,submit-fail,submitted,upload-fail
+[PASS] states :: 状态页数量 == 8  ->  files=8
 [PASS] states :: 提交失败：正文长度标记 == 实际正文长度  ->  attr=34 actual=34
 [PASS] states :: 提交失败：正文长度 == mock 原文长度（内容保留）  ->  mock=34
 [PASS] states :: 提交失败：错误条 + 重新提交按钮  ->  banner+retry
@@ -124,6 +125,22 @@ publish prototype check · repo= · groups=states
 
 TOTAL 18 · PASS 18 · FAIL 0 · EXIT 0
 exit=0
+=== --identity ===
+publish prototype check · repo= · groups=identity
+[PASS] identity :: mock 已授权账号存在：云栖智造 / 企业管理员 / 已授权  ->  account=云栖智造 status=已授权
+[PASS] identity :: 已授权画板：独立页 state-identity-authorized.html、data-state=identity-authorized 且已入 pages.json  ->  file=state-identity-authorized.html listed=true
+[PASS] identity :: 已授权画板：个人默认选中，企业身份可点（无 disabled）  ->  personal=pressed enterprise=enabled
+[PASS] identity :: 已授权画板：显示已授权账号与状态徽标、授权说明  ->  badge=已授权 account=云栖智造
+[PASS] identity :: 已授权画板：状态区带个人/企业两套状态文案，企业身份按钮带发布身份标记  ->  status=当前以企业身份发布：云栖智造
+[PASS] identity :: 已授权画板：发布按钮带企业身份文案「以企业身份发布」，示例正文 34 字可发布  ->  label=以企业身份发布 counter=34/1000
+[PASS] identity :: 已授权画板：提交成功弹层含发布身份回显位（初始隐藏）  ->  placeholder=hidden
+[PASS] identity :: 未授权置灰画板仍保留：企业身份 disabled 且个人默认选中  ->  disabled-board=kept
+[PASS] identity :: 默认编辑页仍保持未授权演示（企业身份 disabled），未被静默放开  ->  publish=unauthorized-default
+
+  identity: pass=9 fail=0
+
+TOTAL 9 · PASS 9 · FAIL 0 · EXIT 0
+exit=0
 === --wiring ===
 publish prototype check · repo= · groups=wiring
 [PASS] wiring :: 计数/置灰接线：input -> 计数 -> canPublish  ->  ok
@@ -131,11 +148,13 @@ publish prototype check · repo= · groups=wiring
 [PASS] wiring :: 拖动排序真实提交：pointerdown/pointermove/pointerup + Core.moveItem  ->  ok
 [PASS] wiring :: 图片删除、重试、话题上限、草稿弹窗均有事件处理  ->  ok
 [PASS] wiring :: 提交前跑敏感词定位 Core.findSensitive  ->  ok
+[PASS] wiring :: 身份切换接线：点击更新 aria-pressed 并同步状态文案与提交按钮  ->  ok
+[PASS] wiring :: 发布成功回显发布身份（data-submit-identity / data-identity-used / data-identity-published）  ->  ok
 [PASS] wiring :: 页面无外部网络依赖（无 fetch/XHR/CDN）  ->  offline=ok
 
-  wiring: pass=6 fail=0
+  wiring: pass=8 fail=0
 
-TOTAL 6 · PASS 6 · FAIL 0 · EXIT 0
+TOTAL 8 · PASS 8 · FAIL 0 · EXIT 0
 exit=0
 === --hygiene ===
 publish prototype check · repo= · groups=hygiene
@@ -146,4 +165,15 @@ publish prototype check · repo= · groups=hygiene
   hygiene: pass=3 fail=0
 
 TOTAL 3 · PASS 3 · FAIL 0 · EXIT 0
+exit=0
+=== --evidence ===
+publish prototype check · repo= · groups=evidence
+[PASS] evidence :: AC1 录屏 docs/evidence/publish-sheet-flow.webm 存在、WebM(EBML) 头且非空  ->  exists=true magic=true bytes=708564
+[PASS] evidence :: 录屏日志记录：点底部发布唤起三项、供给跳转、返回、需求跳转、EXIT 0  ->  log=docs/checks/record-flow.log
+[PASS] evidence :: 已授权演示态截图 2 张存在且非空（21 切换后 / 22 企业身份提交后）  ->  shots=21,22
+[PASS] evidence :: 证据目录说明 docs/evidence/README.md 存在  ->  readme=true
+
+  evidence: pass=4 fail=0
+
+TOTAL 4 · PASS 4 · FAIL 0 · EXIT 0
 exit=0

@@ -2,9 +2,9 @@
   "schema": "pages/1",
   "base": "proto/publish",
   "counts": {
-    "total": 13,
+    "total": 14,
     "page": 4,
-    "state": 7,
+    "state": 8,
     "modal": 2
   },
   "pages": [
@@ -132,6 +132,16 @@
       "id": "state-identity-disabled",
       "file": "state-identity-disabled.html",
       "title": "企业身份未授权 · 置灰不可选",
+      "kind": "state",
+      "anchor": "#identity",
+      "ac": [
+        "AC2"
+      ]
+    },
+    {
+      "id": "state-identity-authorized",
+      "file": "state-identity-authorized.html",
+      "title": "企业身份已授权 · 可切换并发布",
       "kind": "state",
       "anchor": "#identity",
       "ac": [

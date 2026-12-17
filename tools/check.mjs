@@ -17,7 +17,7 @@ const PROTO = path.join(REPO, 'proto', 'publish');
 const PAGES_JSON = JSON.parse(fs.readFileSync(path.join(PROTO, 'pages.json'), 'utf8'));
 
 const EXPECTED_RANGES = [[14, 16], [32, 34]];
-const KNOWN_STATES = ['empty-body', 'upload-fail', 'submit-fail', 'draft-dialog', 'network', 'submitted', 'identity-disabled'];
+const KNOWN_STATES = ['empty-body', 'upload-fail', 'submit-fail', 'draft-dialog', 'network', 'submitted', 'identity-disabled', 'identity-authorized'];
 
 let total = 0;
 let failed = 0;
@@ -53,15 +53,19 @@ function stripTags(source) { return String(source).replace(/<[^>]+>/g, ''); }
 function checkPages() {
   const disk = fs.readdirSync(PROTO).filter((f) => f.endsWith('.html')).sort();
   const listed = PAGES_JSON.pages.map((p) => p.file).sort();
+  const N = 14;
   t('pages', 'pages.json 可解析且有 pages 数组', Array.isArray(PAGES_JSON.pages) && PAGES_JSON.pages.length > 0, 'entries=' + PAGES_JSON.pages.length);
   t('pages', 'counts.total 与条目数一致', PAGES_JSON.counts.total === PAGES_JSON.pages.length, 'total=' + PAGES_JSON.counts.total);
-  t('pages', '磁盘 HTML 数 == 13', disk.length === 13, 'files=' + disk.length);
+  t('pages', '磁盘 HTML 数 == 14', disk.length === N, 'files=' + disk.length);
   t('pages', 'pages.json 与磁盘 HTML 一一对应（差集为 0）',
     disk.length === listed.length && disk.every((f, i) => f === listed[i]),
     'disk=' + disk.length + ' listed=' + listed.length);
   const primary = PAGES_JSON.pages.filter((p) => p.kind === 'page' || p.kind === 'state').length;
-  t('pages', '主画板（page+state）== 11', primary === 11, 'primary=' + primary);
+  t('pages', '主画板（page+state）== 12', primary === 12, 'primary=' + primary);
   t('pages', '弹层独立页 == 2', PAGES_JSON.counts.modal === 2, 'modal=' + PAGES_JSON.counts.modal);
+  t('pages', '页面分类计数 page=4 / state=8 / modal=2',
+    PAGES_JSON.counts.page === 4 && PAGES_JSON.counts.state === 8 && PAGES_JSON.counts.modal === 2,
+    'page=' + PAGES_JSON.counts.page + ' state=' + PAGES_JSON.counts.state + ' modal=' + PAGES_JSON.counts.modal);
 
   let withTitle = 0; let withCss = 0; let withApp = 0; let withDataPage = 0; let anchorOk = 0;
   for (const p of PAGES_JSON.pages) {
@@ -72,11 +76,11 @@ function checkPages() {
     if (/class="app" data-page="/.test(source)) { withDataPage += 1; }
     if (source.indexOf('id="' + p.anchor.replace('#', '') + '"') >= 0) { anchorOk += 1; }
   }
-  t('pages', '每个画板都有非空 <title>', withTitle === 13, withTitle + '/13');
-  t('pages', '每个画板都引用共享样式', withCss === 13, withCss + '/13');
-  t('pages', '每个画板都加载交互脚本', withApp === 13, withApp + '/13');
-  t('pages', '每个画板都有 data-page', withDataPage === 13, withDataPage + '/13');
-  t('pages', 'pages.json 里每个 anchor 都能在页面中找到', anchorOk === 13, anchorOk + '/13');
+  t('pages', '每个画板都有非空 <title>', withTitle === N, withTitle + '/' + N);
+  t('pages', '每个画板都引用共享样式', withCss === N, withCss + '/' + N);
+  t('pages', '每个画板都加载交互脚本', withApp === N, withApp + '/' + N);
+  t('pages', '每个画板都有 data-page', withDataPage === N, withDataPage + '/' + N);
+  t('pages', 'pages.json 里每个 anchor 都能在页面中找到', anchorOk === N, anchorOk + '/' + N);
 }
 
 /* ---------------- sheet ---------------- */
@@ -192,8 +196,8 @@ function checkStates() {
   const found = fs.readdirSync(PROTO).filter((f) => /^state-.*\.html$/.test(f)).map((f) => firstAttr(html(f), 'data-state'));
   const setA = new Set(found.filter(Boolean));
   const diff = KNOWN_STATES.filter((s) => !setA.has(s)).concat(Array.from(setA).filter((s) => KNOWN_STATES.indexOf(s) < 0));
-  t('states', '七帧 data-state 与期望集合对称差为 0', diff.length === 0 && setA.size === 7, 'states=' + Array.from(setA).join(','));
-  t('states', '状态页数量 == 7', found.length === 7, 'files=' + found.length);
+  t('states', '八帧 data-state 与期望集合对称差为 0', diff.length === 0 && setA.size === 8, 'states=' + Array.from(setA).join(','));
+  t('states', '状态页数量 == 8', found.length === 8, 'files=' + found.length);
   const sf = html('state-submit-fail.html');
   const bodyLen = Number(firstAttr(sf, 'data-body-length'));
   const bodyText = stripTags((sf.match(/<div class="body-preview"[^>]*>([\s\S]*?)<\/div>/) || ['', ''])[1]);
@@ -236,7 +240,11 @@ function checkWiring() {
     app.indexOf('pointerdown') >= 0 && app.indexOf('pointermove') >= 0 && app.indexOf('pointerup') >= 0 && app.indexOf('Core.moveItem') >= 0, 'ok');
   t('wiring', '图片删除、重试、话题上限、草稿弹窗均有事件处理',
     app.indexOf('data-remove') >= 0 && app.indexOf('data-retry') >= 0 && app.indexOf('Core.toggleTopic') >= 0 && app.indexOf('data-draft-save') >= 0, 'ok');
-  t('wiring', '提交前跑敏感词定位 Core.findSensitive', app.indexOf('Core.findSensitive') >= 0, 'ok');
+ t('wiring', '提交前跑敏感词定位 Core.findSensitive', app.indexOf('Core.findSensitive') >= 0, 'ok');
+  t('wiring', '身份切换接线：点击更新 aria-pressed 并同步状态文案与提交按钮',
+    app.indexOf('function syncIdentity') >= 0 && app.indexOf('data-identity-status') >= 0 && app.indexOf('data-label-enterprise') >= 0, 'ok');
+  t('wiring', '发布成功回显发布身份（data-submit-identity / data-identity-used / data-identity-published）',
+    app.indexOf('data-submit-identity') >= 0 && app.indexOf('data-identity-used') >= 0 && app.indexOf('data-identity-published') >= 0, 'ok');
   t('wiring', '页面无外部网络依赖（无 fetch/XHR/CDN）',
     app.indexOf('fetch(') < 0 && app.indexOf('XMLHttpRequest') < 0 && html('publish.html').indexOf('http://') < 0 && html('publish.html').indexOf('https://') < 0, 'offline=ok');
 }
@@ -277,11 +285,74 @@ function checkHygiene() {
   t('hygiene', '页面内不出现需求原文/提案字样', leak.length === 0, 'leak=' + leak.length);
 }
 
-const GROUPS = { pages: checkPages, sheet: checkSheet, body: checkBody, images: checkImages, topics: checkTopics, sensitive: checkSensitive, states: checkStates, wiring: checkWiring, hygiene: checkHygiene };
+/* ---------------- identity（企业身份授权演示态） ---------------- */
+function checkIdentity() {
+  const info = MOCK.identityAuthorized || {};
+  const account = info.account || {};
+  const auth = html('state-identity-authorized.html');
+  const pub = html('publish.html');
+  const dis = html('state-identity-disabled.html');
+  const listed = PAGES_JSON.pages.some((p) => p.file === 'state-identity-authorized.html' && p.kind === 'state');
+  t('identity', 'mock 已授权账号存在：云栖智造 / 企业管理员 / 已授权',
+    account.name === '云栖智造' && account.role === '企业管理员' && account.status === '已授权' && info.status === '已授权' && !!account.memberNo,
+    'account=' + (account.name || 'missing') + ' status=' + (account.status || 'missing'));
+  t('identity', '已授权画板：独立页 state-identity-authorized.html、data-state=identity-authorized 且已入 pages.json',
+    listed && /data-state="identity-authorized"/.test(auth), 'file=state-identity-authorized.html listed=' + listed);
+  const personalBtn = (auth.match(/<button[^>]*data-identity="personal"[^>]*>/) || [''])[0];
+  const entBtn = (auth.match(/<button[^>]*data-identity="enterprise"[^>]*>/) || [''])[0];
+  t('identity', '已授权画板：个人默认选中，企业身份可点（无 disabled）',
+    personalBtn.indexOf('aria-pressed="true"') >= 0 && entBtn !== '' && !/\sdisabled(\s|>)/.test(entBtn) && entBtn.indexOf('aria-disabled="true"') < 0 && entBtn.indexOf('aria-pressed="false"') >= 0,
+    'personal=pressed enterprise=enabled');
+  t('identity', '已授权画板：显示已授权账号与状态徽标、授权说明',
+    auth.indexOf(info.statusBadge) >= 0 && auth.indexOf('data-auth-chip>' + info.status + '<') >= 0 && auth.indexOf('云栖智造') >= 0 && auth.indexOf(info.note) >= 0,
+    'badge=' + info.status + ' account=' + account.name);
+  t('identity', '已授权画板：状态区带个人/企业两套状态文案，企业身份按钮带发布身份标记',
+    auth.indexOf('data-identity-status') >= 0 && auth.indexOf('data-status-enterprise="' + info.statusEnterprise + '"') >= 0 && auth.indexOf('data-status-personal="' + info.statusPersonal + '"') >= 0 && entBtn.indexOf('data-identity-published="' + info.publishedAs + '"') >= 0,
+    'status=' + info.statusEnterprise);
+  const submitBtn = (auth.match(/<button[^>]*data-submit[^>]*>/) || [''])[0];
+  t('identity', '已授权画板：发布按钮带企业身份文案「以企业身份发布」，示例正文 34 字可发布',
+    submitBtn.indexOf('data-label-enterprise="' + info.submitEnterprise + '"') >= 0 && auth.indexOf('data-counter>' + Core.charCount(info.sampleBody) + '/1000<') >= 0 && Core.canPublish(info.sampleBody) === true,
+    'label=' + info.submitEnterprise + ' counter=' + Core.counterText(info.sampleBody));
+  t('identity', '已授权画板：提交成功弹层含发布身份回显位（初始隐藏）',
+    /data-submit-identity[^>]*hidden/.test(auth), 'placeholder=hidden');
+  t('identity', '未授权置灰画板仍保留：企业身份 disabled 且个人默认选中',
+    /<button[^>]*data-identity="enterprise"[^>]*\sdisabled/.test(dis) && /<button[^>]*data-identity="personal"[^>]*aria-pressed="true"/.test(dis), 'disabled-board=kept');
+  t('identity', '默认编辑页仍保持未授权演示（企业身份 disabled），未被静默放开',
+    /<button[^>]*data-identity="enterprise"[^>]*\sdisabled/.test(pub) && pub.indexOf(info.statusBadge) < 0, 'publish=unauthorized-default');
+}
+
+/* ---------------- evidence（录屏与新增截图证据） ---------------- */
+function checkEvidence() {
+  const video = path.join(REPO, 'docs', 'evidence', 'publish-sheet-flow.webm');
+  const exists = fs.existsSync(video);
+  let magic = false; let size = 0;
+  if (exists) {
+    size = fs.statSync(video).size;
+    const fd = fs.openSync(video, 'r');
+    const buf = Buffer.alloc(4);
+    fs.readSync(fd, buf, 0, 4, 0);
+    fs.closeSync(fd);
+    magic = buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
+  }
+  t('evidence', 'AC1 录屏 docs/evidence/publish-sheet-flow.webm 存在、WebM(EBML) 头且非空',
+    exists && magic && size > 10000, 'exists=' + exists + ' magic=' + magic + ' bytes=' + size);
+  const logPath = path.join(REPO, 'docs', 'checks', 'record-flow.log');
+  const log = fs.existsSync(logPath) ? fs.readFileSync(logPath, 'utf8') : '';
+  const okLog = log.indexOf('[PASS] ') >= 0 && log.indexOf('FAIL 0') >= 0 && log.indexOf('EXIT 0') >= 0 && log.indexOf('resource-supply.html') >= 0 && log.indexOf('resource-demand.html') >= 0 && log.indexOf('三个选项') >= 0;
+  t('evidence', '录屏日志记录：点底部发布唤起三项、供给跳转、返回、需求跳转、EXIT 0',
+    okLog, 'log=docs/checks/record-flow.log');
+  const shots = ['21-state-identity-authorized.png', '22-identity-authorized-submitted.png'].map((f) => path.join(REPO, 'screenshots', f));
+  const shotOk = shots.every((f) => fs.existsSync(f) && fs.statSync(f).size > 10000);
+  t('evidence', '已授权演示态截图 2 张存在且非空（21 切换后 / 22 企业身份提交后）', shotOk, 'shots=21,22');
+  const recReadme = fs.existsSync(path.join(REPO, 'docs', 'evidence', 'README.md'));
+  t('evidence', '证据目录说明 docs/evidence/README.md 存在', recReadme, 'readme=' + recReadme);
+}
+
+const GROUPS = { pages: checkPages, sheet: checkSheet, body: checkBody, images: checkImages, topics: checkTopics, sensitive: checkSensitive, states: checkStates, identity: checkIdentity, wiring: checkWiring, hygiene: checkHygiene, evidence: checkEvidence };
 const argv = process.argv.slice(2).filter((a) => a !== '--all');
 const wanted = process.argv.includes('--all') ? Object.keys(GROUPS) : argv.map((a) => a.replace(/^--/, ''));
 if (!wanted.length) {
-  console.error('用法: node tools/check.mjs --all | --pages | --sheet | --body | --images | --topics | --sensitive | --states | --wiring | --hygiene');
+  console.error('用法: node tools/check.mjs --all | --pages | --sheet | --body | --images | --topics | --sensitive | --states | --identity | --wiring | --hygiene | --evidence');
   process.exit(2);
 }
 const unknown = wanted.filter((g) => !GROUPS[g]);

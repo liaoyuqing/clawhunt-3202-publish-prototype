@@ -272,6 +272,22 @@
   });
 
   /* ---------- 身份切换 ---------- */
+  function syncIdentity() {
+    var active = $('[data-identity][aria-pressed="true"]');
+    var id = active ? active.getAttribute('data-identity') : 'personal';
+    var board = $('[data-identity-board][data-status-personal]');
+    var status = $('[data-identity-status]');
+    if (status && board) {
+      var text = id === 'enterprise' ? board.getAttribute('data-status-enterprise') : board.getAttribute('data-status-personal');
+      if (text) { status.textContent = text; }
+    }
+    if (submit) {
+      var entLabel = submit.getAttribute('data-label-enterprise');
+      if (entLabel && submit.getAttribute('data-busy') !== '1') {
+        submit.textContent = id === 'enterprise' ? entLabel : (submit.getAttribute('data-label-personal') || '发布');
+      }
+    }
+  }
   $$('[data-identity]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (btn.getAttribute('aria-disabled') === 'true' || btn.disabled) {
@@ -280,8 +296,10 @@
       }
       $$('[data-identity]').forEach(function (other) { other.setAttribute('aria-pressed', 'false'); });
       btn.setAttribute('aria-pressed', 'true');
+      syncIdentity();
     });
   });
+  syncIdentity();
 
   /* ---------- 敏感词提示与提交 ---------- */
   function showSensitiveError(value, ranges) {
@@ -309,6 +327,16 @@
     if (success) {
       success.hidden = false;
       document.body.setAttribute('data-submitted', '1');
+      var used = $('[data-submit-identity]', success);
+      var active = $('[data-identity][aria-pressed="true"]');
+      if (used && active) {
+        var publishedAs = active.getAttribute('data-identity-published');
+        if (publishedAs) {
+          used.textContent = '发布身份：' + publishedAs;
+          used.setAttribute('data-identity-used', active.getAttribute('data-identity'));
+          used.hidden = false;
+        }
+      }
       return;
     }
     toast(Core.MESSAGES.submitted);
@@ -325,7 +353,7 @@
       submit.textContent = '提交中…';
       setTimeout(function () {
         submit.removeAttribute('data-busy');
-        submit.textContent = '发布';
+        syncIdentity();
         submit.disabled = false;
         showSuccess();
       }, 260);

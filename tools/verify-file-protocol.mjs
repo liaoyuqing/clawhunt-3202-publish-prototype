@@ -269,6 +269,19 @@ async function runPage(port, rel) {
     checks.push(okText);
   }
 
+  /* 交互 6：已授权企业身份切换，并以企业身份发布（state-identity-authorized） */
+  if (pageId === "state-identity-authorized" && (await has('[data-identity="enterprise"]'))) {
+    const before = await evalJs("(() => { const p = document.querySelector('[data-identity=personal]'); const e = document.querySelector('[data-identity=enterprise]'); return { personal: p.getAttribute('aria-pressed'), entDisabled: e.disabled, status: document.querySelector('[data-identity-status]').textContent.trim(), label: document.querySelector('[data-submit]').textContent.trim(), submitDisabled: document.querySelector('[data-submit]').disabled }; })()");
+    await clickSel('[data-identity="enterprise"]');
+    await sleep(140);
+    const mid = await evalJs("(() => ({ ent: document.querySelector('[data-identity=enterprise]').getAttribute('aria-pressed'), personal: document.querySelector('[data-identity=personal]').getAttribute('aria-pressed'), status: document.querySelector('[data-identity-status]').textContent.trim(), label: document.querySelector('[data-submit]').textContent.trim() }))()");
+    await clickSel('[data-submit]');
+    await sleep(620);
+    const after = await evalJs("(() => { const s = document.querySelector('[data-submit-success]'); const used = document.querySelector('[data-submit-identity]'); return { visible: !!(s && !s.hidden), heading: (s ? s.querySelector('h2').textContent.trim() : ''), used: (used && !used.hidden) ? used.textContent.trim() : '', usedBy: used ? (used.getAttribute('data-identity-used') || '') : '' }; })()");
+    notes.push("identity=authorized:personal_default:" + before.personal + ",ent_enabled:" + (before.entDisabled === false) + ",submit_disabled:" + before.submitDisabled + ",after_switch:ent=" + mid.ent + ",personal=" + mid.personal + ",label=" + mid.label + ",status=" + mid.status + ",published=" + after.used + ",heading=" + after.heading);
+    checks.push(before.personal === "true" && before.entDisabled === false && before.submitDisabled === false && mid.ent === "true" && mid.personal === "false" && mid.label === "以企业身份发布" && mid.status.indexOf("当前以企业身份发布") >= 0 && after.visible === true && after.heading.indexOf("已提交，审核通过后可见") >= 0 && after.usedBy === "enterprise" && after.used.indexOf("企业身份") >= 0 && after.used.indexOf("云栖智造") >= 0);
+  }
+
   cdp.close();
   await fetch("http://" + LOOP + ":" + port + "/json/close/" + target.id).catch(() => {});
 

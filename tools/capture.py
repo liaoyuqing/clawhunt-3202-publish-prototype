@@ -281,26 +281,57 @@ with sync_playwright() as pw:
           page.locator('[data-identity="enterprise"]').get_attribute("aria-pressed") is None
           and page.locator('[data-identity="personal"]').get_attribute("aria-pressed") == "true", "unchanged")
 
+    # ---------- 新增画板 14：企业身份已授权，可切换并以企业身份发布 ----------
+    page.goto(url("state-identity-authorized.html"))
+    page.wait_for_timeout(220)
+    check("48 已授权画板：data-state=identity-authorized，个人默认选中且企业身份可点",
+          page.locator('[data-state="identity-authorized"]').count() == 1
+          and page.locator('[data-identity="personal"]').get_attribute("aria-pressed") == "true"
+          and page.locator('[data-identity="enterprise"]').is_enabled(), "personal selected, enterprise enabled")
+    check("49 已授权画板：展示授权账号「云栖智造」、已授权徽标与授权说明",
+          "云栖智造" in page.locator("[data-authorized-note]").inner_text()
+          and "企业管理员" in page.locator("[data-authorized-note]").inner_text()
+          and page.locator("[data-auth-chip]").inner_text().strip() == "已授权", "account=云栖智造 badge=已授权")
+    page.locator('[data-identity="enterprise"]').click()
+    page.wait_for_timeout(180)
+    check("50 已授权画板：点企业身份后切换成功，状态文案与发布按钮同步",
+          page.locator('[data-identity="enterprise"]').get_attribute("aria-pressed") == "true"
+          and page.locator('[data-identity="personal"]').get_attribute("aria-pressed") == "false"
+          and page.locator("[data-identity-status]").inner_text().strip() == "当前以企业身份发布：云栖智造"
+          and page.locator("[data-submit]").inner_text().strip() == "以企业身份发布",
+          "status=当前以企业身份发布：云栖智造 label=以企业身份发布")
+    shot("21-state-identity-authorized.png")
+    page.locator("[data-submit]").click()
+    page.wait_for_timeout(600)
+    check("51 以企业身份发布：出现「已提交，审核通过后可见」并回显发布身份",
+          page.locator("[data-submit-success]").is_visible()
+          and "已提交，审核通过后可见" in page.locator("[data-submit-success]").inner_text()
+          and page.locator("[data-submit-identity]").is_visible()
+          and "企业身份 · 云栖智造（已授权）" in page.locator("[data-submit-identity]").inner_text()
+          and page.locator("[data-submit-identity]").get_attribute("data-identity-used") == "enterprise",
+          "published=企业身份 · 云栖智造（已授权）")
+    shot("22-identity-authorized-submitted.png")
+
     # ---------- 弹层画板 ----------
     page.goto(url("modal-sensitive.html"))
     page.wait_for_timeout(220)
     marks = page.eval_on_selector_all("mark.mark", "els => els.map(e => e.textContent + '@' + e.dataset.start)")
-    check("48 敏感词画板：两处高亮且位置为 15/33", marks == ["第一@15", "顶级@33"], "marks=" + "|".join(marks))
-    check("49 敏感词画板：提示语与位置说明可见",
+    check("52 敏感词画板：两处高亮且位置为 15/33", marks == ["第一@15", "顶级@33"], "marks=" + "|".join(marks))
+    check("53 敏感词画板：提示语与位置说明可见",
           "内容包含不适宜词语，请修改后提交" in page.locator("[data-submit-error]").inner_text()
           and "第 15-16 字" in page.locator("[data-error-labels]").inner_text(), "hint+labels")
     shot("10-modal-sensitive.png")
 
     page.goto(url("modal-draft.html"))
     page.wait_for_timeout(220)
-    check("50 草稿弹层画板：两个按钮可见", page.locator("[data-draft-save]").is_visible() and page.locator("[data-draft-discard]").is_visible(), "2 buttons")
+    check("54 草稿弹层画板：两个按钮可见", page.locator("[data-draft-save]").is_visible() and page.locator("[data-draft-discard]").is_visible(), "2 buttons")
     shot("11-modal-draft.png")
     page.click("[data-draft-save]")
     page.wait_for_timeout(250)
-    check("51 草稿弹层画板：保存后提示草稿已保存",
+    check("55 草稿弹层画板：保存后提示草稿已保存",
           page.evaluate("() => document.querySelector('[data-toast]') ? document.querySelector('[data-toast]').textContent : ''") == "草稿已保存", "toast ok")
 
-    check("52 全流程无未捕获 JS 异常", len(page_errors) == 0, "pageerrors=" + str(len(page_errors)) + (" " + "|".join(page_errors[:3]) if page_errors else ""))
+    check("56 全流程无未捕获 JS 异常", len(page_errors) == 0, "pageerrors=" + str(len(page_errors)) + (" " + "|".join(page_errors[:3]) if page_errors else ""))
 
     browser.close()
 
