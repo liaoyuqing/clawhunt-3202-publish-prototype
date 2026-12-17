@@ -1,0 +1,6 @@
+# Keep text files LF on every platform so generated pages match committed bytes.
+# This makes `node tools/build-pages.mjs --check` reproducible even with core.autocrlf=true.
+* text=auto eol=lf
+*.png binary
+*.webm binary
+*.mp4 binary
